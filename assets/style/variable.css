@@ -1264,3 +1264,10 @@ html[data-chat-theme="light"] .chat-nav-title { text-shadow: none; }
 .chat-logout-btn.is-danger { color: var(--chat-danger); border-color: var(--chat-danger); }
 /* background Info/Privasi solid mengikuti tema, bukan transparan */
 .chat-info details { background-color: var(--chat-bg); background-image: linear-gradient(rgba(var(--chat-gold-rgb), 0.05), rgba(var(--chat-gold-rgb), 0.05)); }
+
+.chat-yt-facade:focus-visible,
+.drive-facade:focus-visible,
+.maps-facade:focus-visible {
+    outline: 2px solid var(--chat-accent, var(--neon, #0f0));
+    outline-offset: 2px;
+}

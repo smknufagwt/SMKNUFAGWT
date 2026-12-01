@@ -42,10 +42,11 @@
         });
     });
 
+        const ESC_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
         const ChatFormat = {
             _mediaSeq: 0,
             esc(s) {
-                return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+                return String(s).replace(/[&<>"']/g, (c) => ESC_MAP[c]);
             },
             isSafeUrl(url) { return /^https?:\/\//i.test(url); },
             parseYouTubeId(url) {
@@ -89,7 +90,10 @@
                 }
                 return null;
             },
-            driveFallback(imgEl, driveId, alt) {
+            driveFallback(imgEl) {
+                const driveId = imgEl.dataset.driveId;
+                const alt = imgEl.dataset.alt || '';
+                if (!/^[A-Za-z0-9_-]+$/.test(driveId || '')) { imgEl.remove(); return; }
                 const ifr = document.createElement('iframe');
                 ifr.className = 'chat-media chat-drive-generic';
                 ifr.src = `https://drive.google.com/file/d/${driveId}/preview`;
@@ -103,6 +107,8 @@
                 const willUnmute = btn.classList.contains('muted');
                 const wrap = btn.closest('.chat-media-wrap');
                 const media = wrap ? wrap.querySelector(type === 'yt' ? 'iframe' : 'video') : null;
+                const pendingFacade = wrap && wrap.querySelector('.chat-yt-facade');
+                if (pendingFacade) pendingFacade.dataset.sound = willUnmute ? '1' : '0';
                 if (media) {
                     if (type === 'video') {
                         media.muted = !willUnmute;
@@ -118,14 +124,14 @@
 
             // Bangun iframe player YouTube asli, gantiin facade thumbnail. Dipicu dari
             // ChatFormat.observe (scroll masuk viewport) atau tap manual user.
-            mountYouTube(facadeEl) {
+            mountYouTube(facadeEl, userInitiated) {
                 if (!facadeEl || facadeEl.dataset.mounted === '1') return;
                 facadeEl.dataset.mounted = '1';
                 if (ChatFormat._facadeObserver) ChatFormat._facadeObserver.unobserve(facadeEl);
 
                 const ytId = facadeEl.dataset.ytId;
                 const ytCls = facadeEl.dataset.ytCls;
-                const wantAutoplay = facadeEl.dataset.autoplay === '1';
+                const wantAutoplay = !!userInitiated || facadeEl.dataset.autoplay === '1';
                 const loop = facadeEl.dataset.loop === '1';
                 const sound = facadeEl.dataset.sound === '1';
                 const alt = facadeEl.dataset.alt || '';
@@ -226,7 +232,7 @@
                         // Iframe player sungguhan baru dimount oleh ChatFormat.mountYouTube — dipicu scroll
                         // masuk viewport (lihat ChatFormat.observe) atau tap manual — biar chat
                         // yang berisi banyak video gak nembak request player YouTube sekaligus di awal.
-                        return `<div class="chat-media-wrap" id="${mid}"><div class="chat-yt-facade ${ytCls}" style="background-image:url('${thumbUrl}')" data-yt-id="${ytId}" data-yt-cls="${ytCls}" data-autoplay="${wantAutoplay ? '1' : '0'}" data-loop="${mp.loop ? '1' : '0'}" data-sound="${mp.soundDefault ? '1' : '0'}" data-alt="${alt}" onclick="ChatFormat.mountYouTube(this)"><button type="button" class="yt-facade-play" tabindex="-1" aria-hidden="true"><i class="fa-solid fa-play"></i></button></div><button type="button" class="media-mute-btn ${mutedCls}" onclick="ChatFormat.toggleMediaMute(this,'yt')" title="Suara"><i class="fa-solid fa-volume-${volIcon}"></i></button></div>`;
+                        return `<div class="chat-media-wrap" id="${mid}"><div class="chat-yt-facade ${ytCls}" style="background-image:url('${thumbUrl}')" data-yt-id="${ytId}" data-yt-cls="${ytCls}" data-autoplay="${wantAutoplay ? '1' : '0'}" data-loop="${mp.loop ? '1' : '0'}" data-sound="${mp.soundDefault ? '1' : '0'}" data-alt="${alt}" role="button" tabindex="0" aria-label="Putar video${alt ? ': ' + alt : ''}" onclick="ChatFormat.mountYouTube(this,true)"><button type="button" class="yt-facade-play" tabindex="-1" aria-hidden="true"><i class="fa-solid fa-play"></i></button></div><button type="button" class="media-mute-btn ${mutedCls}" onclick="ChatFormat.toggleMediaMute(this,'yt')" title="Suara"><i class="fa-solid fa-volume-${volIcon}"></i></button></div>`;
                     }
                     if (/(?:youtube(?:-nocookie)?\.com|youtu\.be)/i.test(safe)) {
                         // Domain YouTube tapi bukan format video tunggal yang bisa di-embed (link channel/playlist/dll)
@@ -243,12 +249,12 @@
                         const isKnownImage = ['png', 'jpg', 'jpeg', 'webp'].includes(ext);
                         if (isKnownImage) {
                             // Ekstensi gambar eksplisit: thumbnail dulu, gagal → preview universal.
-                            return `<img src="https://drive.google.com/thumbnail?id=${driveId}&sz=w1000" alt="${alt}" class="chat-media" loading="lazy" onerror="ChatFormat.driveFallback(this,'${driveId}','${alt}')">`;
+                            return `<img src="https://drive.google.com/thumbnail?id=${driveId}&sz=w1000" alt="${alt}" class="chat-media" loading="lazy" data-drive-id="${driveId}" data-alt="${alt}" onerror="ChatFormat.driveFallback(this)">`;
                         }
                         // Tanpa ekstensi (kasus umum) atau mp4/webm/mp3: preview universal Drive.
                         // Facade dulu (thumbnail Drive, endpoint sama kayak gambar di atas) — iframe preview asli
                         // baru dimount ChatFormat.mountDrive pas kelihatan/di-tap (lihat ChatFormat.observe).
-                        return `<div class="chat-media-wrap" id="${mid}"><div class="drive-facade" data-drive-id="${driveId}" data-alt="${alt}" onclick="ChatFormat.mountDrive(this)"><img class="drive-facade-thumb" src="https://drive.google.com/thumbnail?id=${driveId}&sz=w1000" alt="" loading="lazy" onerror="this.remove()"><button type="button" class="yt-facade-play" tabindex="-1" aria-hidden="true"><i class="fa-solid fa-file-arrow-down"></i></button></div></div>`;
+                        return `<div class="chat-media-wrap" id="${mid}"><div class="drive-facade" data-drive-id="${driveId}" data-alt="${alt}" role="button" tabindex="0" aria-label="Buka pratinjau${alt ? ': ' + alt : ''}" onclick="ChatFormat.mountDrive(this)"><img class="drive-facade-thumb" src="https://drive.google.com/thumbnail?id=${driveId}&sz=w1000" alt="" loading="lazy" onerror="this.remove()"><button type="button" class="yt-facade-play" tabindex="-1" aria-hidden="true"><i class="fa-solid fa-file-arrow-down"></i></button></div></div>`;
                     }
 
                     // ── Spotify ──
@@ -264,7 +270,7 @@
                         if (q) {
                             // Facade: gak ada thumbnail statis peta tanpa Static Maps API (berbayar),
                             // jadi placeholder ikon aja — iframe peta beneran baru dimount pas kelihatan/di-tap.
-                            return `<div class="chat-media-wrap" id="${mid}"><div class="maps-facade" data-maps-q="${this.esc(q)}" data-alt="${alt}" onclick="ChatFormat.mountMaps(this)"><i class="fa-solid fa-location-dot maps-facade-icon"></i><span class="maps-facade-label">${alt || 'Tap buat lihat peta'}</span></div></div>`;
+                            return `<div class="chat-media-wrap" id="${mid}"><div class="maps-facade" data-maps-q="${this.esc(q)}" data-alt="${alt}" role="button" tabindex="0" aria-label="Buka peta${alt ? ': ' + alt : ''}" onclick="ChatFormat.mountMaps(this)"><i class="fa-solid fa-location-dot maps-facade-icon"></i><span class="maps-facade-label">${alt || 'Tap buat lihat peta'}</span></div></div>`;
                         }
                         return alt || '';
                     }
@@ -342,6 +348,34 @@
         t = t.replace(/\*([^\*\n]+)\*/g, '$1').replace(/_([^_\n]+)_/g, '$1').replace(/~([^~\n]+)~/g, '$1');
         return t.replace(/\n/g, ' ');
     };
+
+const FACADE_SEL = '.chat-yt-facade, .drive-facade, .maps-facade';
+const WARM_HOSTS = {
+    yt: ['https://www.youtube-nocookie.com', 'https://i.ytimg.com'],
+    drive: ['https://drive.google.com'],
+    maps: ['https://maps.google.com']
+};
+const warmedKinds = new Set();
+// Preconnect sekali per jenis embed saat facade pertama kali di-hover/disentuh
+document.addEventListener('pointerover', (e) => {
+    const el = e.target.closest && e.target.closest(FACADE_SEL);
+    if (!el) return;
+    const kind = el.dataset.ytId ? 'yt' : (el.dataset.driveId ? 'drive' : 'maps');
+    if (warmedKinds.has(kind)) return;
+    warmedKinds.add(kind);
+    WARM_HOSTS[kind].forEach((href) => {
+        const l = document.createElement('link');
+        l.rel = 'preconnect';
+        l.href = href;
+        document.head.appendChild(l);
+    });
+}, { passive: true });
+// Facade berperan sebagai tombol: Enter/Spasi memicu mount seperti tap
+document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const el = e.target;
+    if (el && el.matches && el.matches(FACADE_SEL)) { e.preventDefault(); el.click(); }
+});
 
     window.ChatFormat = ChatFormat;
 })();
