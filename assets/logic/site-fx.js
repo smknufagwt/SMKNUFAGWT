@@ -148,14 +148,15 @@
             }
 
             animate(el, newText) {
+                clearInterval(el._scrInt);
                 const length = newText.length; let frame = 0;
-                const interval = setInterval(() => {
+                const interval = el._scrInt = setInterval(() => {
                     let output = '';
                     for(let i=0; i<length; i++) {
                         if(frame >= i) output += newText[i];
                         else output += this.chars[Math.floor(Math.random() * this.chars.length)];
                     }
-                    el.innerHTML = output.substring(0, frame + 1) + (frame < length ? '_' : '');
+                    el.textContent = output.substring(0, frame + 1) + (frame < length ? '_' : '');
                     if(frame >= length) clearInterval(interval);
                     frame+=3;
                 }, 20);

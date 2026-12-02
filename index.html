@@ -63,12 +63,12 @@
     <div class="scanlines"></div>
 
     <div id="gallery-lightbox">
-        <button id="lb-close" onclick="GalleryViewer.close()">✕</button>
+        <button type="button" id="lb-close" onclick="GalleryViewer.close()">✕</button>
         <img id="lb-img" src="" alt="">
         <div id="lb-caption"></div>
         <div id="lb-nav">
-            <button class="lb-nav-btn" onclick="GalleryViewer.prev()">◀ PREV</button>
-            <button class="lb-nav-btn" onclick="GalleryViewer.next()">NEXT ▶</button>
+            <button type="button" class="lb-nav-btn" onclick="GalleryViewer.prev()">◀ PREV</button>
+            <button type="button" class="lb-nav-btn" onclick="GalleryViewer.next()">NEXT ▶</button>
         </div>
         <div id="lb-counter"></div>
     </div>
@@ -79,7 +79,7 @@
       
         <p style="margin-top: 5px; color: var(--neon);">KONEKSI TERENKRIPSI</p>
       <p style="margin: 0%; color: white; letter-spacing: 3px; font-weight: 100;">PORTAL - KREATIF</p>
-        <button class="btn-enter" onclick="System.enter()">BUKA AKSES DATA</button>
+        <button type="button" class="btn-enter" onclick="System.enter()">BUKA AKSES DATA</button>
     </div>
 
     <div id="music-btn" class="control-btn" aria-label="Musik latar" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="System.toggleMusic()">
@@ -108,8 +108,8 @@
     <i class="fa-solid fa-earth"></i></span>
             <span>GLOBAL LIVE CHAT ANONIM </span>
             <div id="chat-head-right">
-                <button id="chat-notif-toggle" class="chat-icon-btn" onclick="GlobalChat.toggleNotif()" title="Toggle Notifikasi"><i class="fa-solid fa-bell-slash"></i></button>
-                <button id="chat-close" onclick="GlobalChat.toggle()">✕</button>
+                <button type="button" id="chat-notif-toggle" class="chat-icon-btn" onclick="GlobalChat.toggleNotif()" title="Toggle Notifikasi"><i class="fa-solid fa-bell-slash"></i></button>
+                <button type="button" id="chat-close" onclick="GlobalChat.toggle()">✕</button>
             </div>
         </div>
           <div id="chat-headline-bar">
@@ -154,7 +154,7 @@
             <div id="chat-field">
                 <textarea id="chat-input" rows="1" maxlength="1024" placeholder="Tulis pesan ke semua orang..." oninput="GlobalChat.autoGrow(this)"></textarea>
             </div>
-            <button id="chat-send" onclick="GlobalChat.send()" aria-label="Kirim pesan" title="Kirim"><i class="fa-solid fa-paper-plane"></i></button>
+            <button type="button" id="chat-send" onclick="GlobalChat.send()" aria-label="Kirim pesan" title="Kirim"><i class="fa-solid fa-paper-plane"></i></button>
         </div>
     </div>
 </div>
@@ -169,10 +169,10 @@
         </header>
 
         <nav>
-            <button class="nav-btn active" onclick="System.nav('home', this)">BERANDA</button>
-            <button class="nav-btn" onclick="System.nav('visi', this)">VISI & MISI</button>
-            <button class="nav-btn" onclick="System.nav('prodi', this)">JURUSAN</button>
-            <button class="nav-btn" onclick="System.nav('gallery', this)">GALERI</button>
+            <button type="button" class="nav-btn active" onclick="System.nav('home', this)">BERANDA</button>
+            <button type="button" class="nav-btn" onclick="System.nav('visi', this)">VISI & MISI</button>
+            <button type="button" class="nav-btn" onclick="System.nav('prodi', this)">JURUSAN</button>
+            <button type="button" class="nav-btn" onclick="System.nav('gallery', this)">GALERI</button>
             <a class="nav-btn nav-btn-secondary" href="/blog" rel="noopener noreferrer" onclick="AudioFX.click()">BLOG</a>
             <span class="nav-chat-wrap">
                 <span class="nav-chat-label" id="nav-chat-beta-label">BETA</span>
@@ -194,10 +194,10 @@
             <div class="slide-hud"><i class="fa-solid fa-wifi lat-toggle" onclick="System.toggleLatency(this)" title="Matikan/nyalakan pengukuran latency"></i> Jaringan : <span class="lat-val">--</span>ms | SYSTEM-RUNNING</div>
             <h2>KOMPETENSI KEAHLIAN</h2>
             <div class="comp-grid">
-                <button class="comp-btn" onclick="System.detail(this, 'dm')">PEMASARAN</button>
-                <button class="comp-btn" onclick="System.detail(this, 'rb')">OTOMOTIF</button>
-                <button class="comp-btn" onclick="System.detail(this, 'ps')">MENJAHIT</button>
-                <button class="comp-btn" onclick="System.detail(this, 'kwu')">PENGELASAN</button>
+                <button type="button" class="comp-btn" onclick="System.detail(this, 'dm')">PEMASARAN</button>
+                <button type="button" class="comp-btn" onclick="System.detail(this, 'rb')">OTOMOTIF</button>
+                <button type="button" class="comp-btn" onclick="System.detail(this, 'ps')">MENJAHIT</button>
+                <button type="button" class="comp-btn" onclick="System.detail(this, 'kwu')">PENGELASAN</button>
             </div>
             <div id="desc-output" class="desc-box">// MENUNGGU PERINTAH...</div>
         </div>
@@ -206,7 +206,7 @@
             <div class="slide-hud"><i class="fa-solid fa-wifi lat-toggle" onclick="System.toggleLatency(this)" title="Matikan/nyalakan pengukuran latency"></i> Jaringan : <span class="lat-val">--</span>ms | DATABASE-SYNCED</div>
             <h2>GALERI HIGHLIGHT</h2>
             <div class="gallery-toolbar">
-                <button id="hologram-upload-btn" onclick="UploadSystem.open()">
+                <button type="button" id="hologram-upload-btn" onclick="UploadSystem.open()">
                     <i class="fa-solid fa-cloud-arrow-up"></i> UPLOAD FOTO
                 </button>
             </div>
@@ -215,7 +215,7 @@
 
         <div id="upload-modal">
             <div class="upload-panel">
-                <button id="upload-close" onclick="UploadSystem.close()">✕</button>
+                <button type="button" id="upload-close" onclick="UploadSystem.close()">✕</button>
                 <h3><i class="fa-solid fa-satellite-dish"></i> UPLINK FOTO</h3>
                 <span class="upload-sub">⚠️ Masukan kode akses untuk mengirimkan foto ke server</span>
 
@@ -239,7 +239,7 @@
                     <input type="text" id="upload-caption" placeholder="Masukan deskripsi caption" maxlength="80">
                 </div>
 
-                <button id="upload-submit" onclick="UploadSystem.submit()">
+                <button type="button" id="upload-submit" onclick="UploadSystem.submit()">
                     <i class="fa-solid fa-bolt"></i> KIRIM KE SERVER
                 </button>
 
@@ -252,7 +252,7 @@
           <div id="system-log">RESPONDING.....</div>
 <div style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 15px;">
     
-    <a href="https://arlingkin.github.io/Snake-game/" target="_blank" class="author-link" onclick="AudioFX.click()" 
+    <a href="https://arlingkin.github.io/Snake-game/" target="_blank" rel="noopener noreferrer" class="author-link" onclick="AudioFX.click()" 
        style="border-color: #bf00ff !important; color: #bf00ff !important; box-shadow: 0 0 10px rgba(191, 0, 255, 0.3);">
         <i class="fa-solid fa-gamepad"></i> GAME WEB
     </a>
@@ -263,17 +263,17 @@
     <span>PEMBUAT</span>
 </a>
 
-    <a href="https://www.instagram.com/smknurulfalahmargatiga?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" target="_blank" class="author-link" onclick="AudioFX.click()"
+    <a href="https://www.instagram.com/smknurulfalahmargatiga?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" class="author-link" onclick="AudioFX.click()"
        style="border-color: #E1306C !important; color: #E1306C !important; box-shadow: 0 0 10px rgba(225, 48, 108, 0.3);">
         <i class="fa-brands fa-instagram"></i> INSTAGRAM SMK
     </a>
 
-    <a href="https://www.tiktok.com/@smknurulfalahmargatiga?_r=1&_t=ZS-97ETDx7ktWM" target="_blank" class="author-link" onclick="AudioFX.click()"
+    <a href="https://www.tiktok.com/@smknurulfalahmargatiga?_r=1&_t=ZS-97ETDx7ktWM" target="_blank" rel="noopener noreferrer" class="author-link" onclick="AudioFX.click()"
        style="border-color: #ffffff !important; color: #ffffff !important; box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);">
         <i class="fa-brands fa-tiktok"></i> TIKTOK SMK
     </a>
 
-    <a href="https://www.tiktok.com/@osis_smknurulfalah?_r=1&_t=ZS-97ETGpLHi1n" target="_blank" class="author-link" onclick="AudioFX.click()"
+    <a href="https://www.tiktok.com/@osis_smknurulfalah?_r=1&_t=ZS-97ETGpLHi1n" target="_blank" rel="noopener noreferrer" class="author-link" onclick="AudioFX.click()"
        style="border-color: #ffffff !important; color: #ffffff !important; box-shadow: 0 0 10px rgba(255, 255, 255, 0.4);">
        <i class="fa-brands fa-tiktok"></i> TIKTOK OSIS
     </a>
