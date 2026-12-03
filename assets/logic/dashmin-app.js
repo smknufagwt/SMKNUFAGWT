@@ -23,7 +23,10 @@
          'pending-list', 'members-list', 'pending-title', 'members-title',
          'stat-pending', 'stat-members', 'stat-admins', 'admins-list', 'admins-title',
          'add-admin-form', 'add-admin-email', 'add-admin-btn',
-         'member-search', 'member-search-clear'].forEach((id) => {
+         'member-search', 'member-search-clear',
+         'chat-title', 'chat-sources', 'chat-search', 'chat-search-clear', 'chat-info', 'chat-refresh',
+         'chat-delall', 'chat-list', 'chat-more', 'modal', 'modal-title', 'modal-body', 'modal-input',
+         'modal-progress', 'modal-cancel', 'modal-confirm'].forEach((id) => {
             el[id] = document.getElementById('dashmin-' + id);
         });
     }
@@ -413,6 +416,294 @@
         });
     }
 
+    // ── Moderasi chat: lihat, hapus satu per satu, atau hapus semua per sumber ──
+    const CHAT_PAGE = 30;
+    const WIPE_PAGE = 200;
+    const BATCH_MAX = 450;
+    const VOICE_RE = /\{voice:([A-Za-z0-9]{20})\}/g;
+
+    function pickRoomMsg(d) {
+        const t = d.created_at && typeof d.created_at.toDate === 'function' ? d.created_at.toDate() : null;
+        return { name: d.display_name || d.user_id || 'Anonim', sub: d.user_email || '', text: d.content, time: t };
+    }
+    function roomSource(key, label) {
+        return { key: key, label: label, path: 'rooms/' + key + '/messages', orderBy: 'created_at', pick: pickRoomMsg };
+    }
+    const CHAT_SOURCES = [{
+        key: 'global', label: 'Global Live Chat', path: 'global_chat', orderBy: 'ts',
+        pick: (d) => ({
+            name: d.ip || 'anon',
+            sub: d.uid ? 'uid ' + String(d.uid).slice(0, 8) : '',
+            text: d.text,
+            time: d.ts ? new Date(d.ts) : null,
+        }),
+    }, roomSource('public', 'Publik'), roomSource('announcement', 'Pengumuman')]
+        .concat(Object.keys(ROOM_LABELS).map((k) => roomSource(k, ROOM_LABELS[k])));
+
+    let chatSrc = CHAT_SOURCES[0];
+    let chatItems = [];
+    let chatLast = null;
+    let chatDone = false;
+    let chatLoading = false;
+    let chatError = '';
+    let chatQuery = '';
+    let chatBusy = false;
+    let chatReq = 0;
+
+    function resetChat() {
+        chatReq++;
+        chatItems = [];
+        chatLast = null;
+        chatDone = false;
+        chatLoading = false;
+        chatError = '';
+    }
+
+    function voiceRefs(text) {
+        const out = [];
+        String(text || '').replace(VOICE_RE, (m, id) => { out.push(db.collection('voice_notes').doc(id)); return m; });
+        return out;
+    }
+
+    async function commitDeletes(refs) {
+        for (let i = 0; i < refs.length; i += BATCH_MAX) {
+            const b = db.batch();
+            refs.slice(i, i + BATCH_MAX).forEach((r) => b.delete(r));
+            await b.commit();
+        }
+    }
+
+    function syncChips() {
+        Array.prototype.forEach.call(el['chat-sources'].children, (b) => {
+            const on = b.dataset.key === chatSrc.key;
+            b.classList.toggle('is-active', on);
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+    }
+
+    async function loadChat(reset) {
+        const src = chatSrc;
+        if (reset) {
+            resetChat();
+        } else if (chatLoading || chatDone) {
+            return;
+        }
+        const req = chatReq;
+        chatLoading = true;
+        renderChat();
+        try {
+            let q = db.collection(src.path).orderBy(src.orderBy, 'desc').limit(CHAT_PAGE);
+            if (chatLast) q = q.startAfter(chatLast);
+            const snap = await q.get();
+            if (req !== chatReq) return;
+            snap.docs.forEach((doc) => chatItems.push({ id: doc.id, ref: doc.ref, data: doc.data() }));
+            if (snap.docs.length) chatLast = snap.docs[snap.docs.length - 1];
+            if (snap.size < CHAT_PAGE) chatDone = true;
+            chatError = '';
+        } catch (e) {
+            if (req !== chatReq) return;
+            chatError = e.code || e.message || 'error';
+        } finally {
+            if (req === chatReq) { chatLoading = false; renderChat(); }
+        }
+    }
+
+    function chatMatches(item, q) {
+        const v = chatSrc.pick(item.data);
+        return (String(v.text || '') + ' ' + v.name + ' ' + v.sub).toLowerCase().includes(q);
+    }
+
+    function renderChat() {
+        const list = el['chat-list'];
+        const q = chatQuery.trim().toLowerCase();
+        const shown = q ? chatItems.filter((i) => chatMatches(i, q)) : chatItems;
+
+        el['chat-title'].textContent = 'Moderasi Chat' + (chatItems.length ? ' (' + chatItems.length + (chatDone ? '' : '+') + ')' : '');
+        el['chat-info'].textContent = chatSrc.label + ' • ' + chatItems.length + ' dimuat' + (chatDone ? '' : ', masih ada')
+            + (q ? ' • ' + shown.length + ' cocok' : '');
+        el['chat-delall'].disabled = chatBusy || !chatItems.length;
+        el['chat-more'].hidden = chatDone || !chatItems.length;
+        el['chat-more'].disabled = chatLoading;
+        el['chat-more'].textContent = chatLoading ? 'Memuat...' : 'Muat lebih banyak';
+
+        list.textContent = '';
+        const note = (msg) => {
+            const p = document.createElement('p');
+            p.className = 'dashmin-empty';
+            p.textContent = msg;
+            list.appendChild(p);
+        };
+        if (chatError) {
+            note('Gagal memuat: ' + chatError + (chatError === 'permission-denied' ? ' — pastikan firestore.rules terbaru sudah ter-deploy.' : ''));
+            return;
+        }
+        if (!chatItems.length) { note(chatLoading ? 'Memuat...' : 'Belum ada pesan di sumber ini.'); return; }
+        if (!shown.length) { note('🔍 Tidak ada pesan yang cocok dengan pencarian.'); return; }
+        shown.forEach((item) => list.appendChild(chatRow(item)));
+    }
+
+    function chatRow(item) {
+        const v = chatSrc.pick(item.data);
+        const row = document.createElement('div');
+        row.className = 'dashmin-row dashmin-chat-row';
+        row.appendChild(avatarEl(v.name));
+
+        const info = document.createElement('div');
+        info.className = 'dashmin-row-info';
+        const name = document.createElement('div');
+        name.className = 'dashmin-row-name';
+        name.textContent = v.name;
+        const text = document.createElement('div');
+        text.className = 'dashmin-chat-text';
+        text.textContent = String(v.text == null ? '' : v.text).replace(VOICE_RE, '').trim() || '(kosong)';
+        text.addEventListener('click', () => text.classList.toggle('is-open'));
+        const sub = document.createElement('div');
+        sub.className = 'dashmin-row-sub';
+        sub.textContent = [v.sub, v.time ? v.time.toLocaleString('id-ID') : ''].filter(Boolean).join(' • ');
+        info.appendChild(name);
+        info.appendChild(text);
+        info.appendChild(sub);
+
+        const actions = document.createElement('div');
+        actions.className = 'dashmin-row-actions';
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'dashmin-action-btn is-revoke';
+        del.textContent = 'Hapus';
+        del.addEventListener('click', () => {
+            if (!del.classList.contains('is-armed')) {
+                del.classList.add('is-armed');
+                del.textContent = 'Yakin?';
+                del._t = setTimeout(() => { del.classList.remove('is-armed'); del.textContent = 'Hapus'; }, 3000);
+                return;
+            }
+            clearTimeout(del._t);
+            deleteChatItem(item, del);
+        });
+        actions.appendChild(del);
+
+        row.appendChild(info);
+        row.appendChild(actions);
+        return row;
+    }
+
+    async function deleteChatItem(item, btn) {
+        btn.disabled = true;
+        try {
+            await commitDeletes([item.ref].concat(voiceRefs(chatSrc.pick(item.data).text)));
+        } catch (e) {
+            btn.disabled = false;
+            btn.classList.remove('is-armed');
+            btn.textContent = 'Hapus';
+            showToast('Gagal menghapus: ' + (e.code || e.message));
+            return;
+        }
+        chatItems = chatItems.filter((i) => i !== item);
+        renderChat();
+        showToast('Pesan dihapus.');
+    }
+
+    function openWipeModal() {
+        if (chatBusy || !chatItems.length) return;
+        el['modal-title'].textContent = 'Hapus semua — ' + chatSrc.label;
+        el['modal-body'].textContent = 'Semua dokumen di "' + chatSrc.path + '" (termasuk yang belum dimuat) dan pesan suara '
+            + 'terkaitnya akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.';
+        el['modal-input'].value = '';
+        el['modal-input'].disabled = false;
+        el['modal-progress'].textContent = '';
+        el['modal-confirm'].disabled = true;
+        el['modal-cancel'].disabled = false;
+        el.modal.hidden = false;
+        el['modal-input'].focus();
+    }
+
+    function closeModal() {
+        if (chatBusy) return;
+        el.modal.hidden = true;
+    }
+
+    async function runWipe() {
+        if (chatBusy || el['modal-input'].value !== 'HAPUS') return;
+        const src = chatSrc;
+        chatBusy = true;
+        el['modal-input'].disabled = true;
+        el['modal-confirm'].disabled = true;
+        el['modal-cancel'].disabled = true;
+        el['chat-delall'].disabled = true;
+        let total = 0;
+        let ok = true;
+        try {
+            for (let round = 0; round < 500; round++) {
+                const snap = await db.collection(src.path).limit(WIPE_PAGE).get();
+                if (snap.empty) break;
+                const refs = [];
+                snap.docs.forEach((d) => {
+                    refs.push(d.ref);
+                    voiceRefs(src.pick(d.data()).text).forEach((r) => refs.push(r));
+                });
+                await commitDeletes(refs);
+                total += snap.size;
+                el['modal-progress'].textContent = 'Terhapus ' + total + ' dokumen...';
+                if (snap.size < WIPE_PAGE) break;
+            }
+        } catch (e) {
+            ok = false;
+            el['modal-progress'].textContent = 'Gagal setelah ' + total + ' dokumen: ' + (e.code || e.message);
+            showToast('Gagal menghapus: ' + (e.code || e.message));
+        }
+        chatBusy = false;
+        el['modal-cancel'].disabled = false;
+        if (ok) {
+            el.modal.hidden = true;
+            showToast(total + ' dokumen dihapus dari ' + src.label + '.');
+        }
+        if (src === chatSrc) loadChat(true);
+    }
+
+    function bindChatMod() {
+        CHAT_SOURCES.forEach((src) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'dashmin-chip';
+            b.dataset.key = src.key;
+            b.textContent = src.label;
+            b.addEventListener('click', () => {
+                if (chatBusy || src === chatSrc) return;
+                chatSrc = src;
+                syncChips();
+                loadChat(true);
+            });
+            el['chat-sources'].appendChild(b);
+        });
+        syncChips();
+
+        el['chat-search'].addEventListener('input', (e) => {
+            chatQuery = e.target.value;
+            el['chat-search-clear'].hidden = !chatQuery;
+            renderChat();
+        });
+        el['chat-search-clear'].addEventListener('click', () => {
+            chatQuery = '';
+            el['chat-search'].value = '';
+            el['chat-search-clear'].hidden = true;
+            renderChat();
+            el['chat-search'].focus();
+        });
+        el['chat-refresh'].addEventListener('click', () => { if (!chatBusy) loadChat(true); });
+        el['chat-more'].addEventListener('click', () => loadChat(false));
+        el['chat-delall'].addEventListener('click', openWipeModal);
+
+        el['modal-input'].addEventListener('input', (e) => {
+            el['modal-confirm'].disabled = chatBusy || e.target.value !== 'HAPUS';
+        });
+        el['modal-confirm'].addEventListener('click', runWipe);
+        el['modal-cancel'].addEventListener('click', closeModal);
+        el.modal.addEventListener('click', (e) => { if (e.target === el.modal) closeModal(); });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !el.modal.hidden) closeModal();
+        });
+    }
+
     function showDashboard(user) {
         el.gate.hidden = true;
         el.dashboard.hidden = false;
@@ -420,6 +711,7 @@
         loadPending();
         loadMembers();
         loadAdmins();
+        loadChat(true);
         subscribePending();
     }
 
@@ -428,6 +720,7 @@
 
         if (!user) {
             adminUid = null;
+            resetChat();
             showGate('Login dengan akun Google admin untuk masuk /dashmin.', true);
             return;
         }
@@ -435,6 +728,7 @@
         const role = await window.AuthHelper.resolveRole(user);
         if (!role.isAdmin) {
             adminUid = null;
+            resetChat();
             showGate('Akun ini (' + (user.email || user.displayName) + ') tidak punya akses admin.', false);
             return;
         }
@@ -462,6 +756,7 @@
         bindGate();
         bindMemberSearch();
         bindAdminForm();
+        bindChatMod();
 
         if (typeof firebase === 'undefined' || !firebase.firestore || !firebase.auth) {
             showGate('Layanan belum siap, muat ulang halaman.', false);

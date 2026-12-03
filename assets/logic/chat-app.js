@@ -1189,6 +1189,7 @@
                 room: currentRoomId || null,
                 ts: Date.now(),
                 online_at: firebase.firestore.FieldValue.serverTimestamp(),
+                expire_at: firebase.firestore.Timestamp.fromMillis(Date.now() + 864e5),
             }).catch(() => {});
         };
         presenceBeat();

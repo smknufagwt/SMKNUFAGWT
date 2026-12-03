@@ -2,6 +2,7 @@
 (function () {
     'use strict';
     const COL = 'voice_notes';
+    const VOICE_TTL_MS = 180 * 864e5; // kedaluwarsa otomatis lewat TTL Firestore pada expire_at
     const MAX_SEC = 30;
     const BITRATE = 64000;
     const MAX_BLOB = 340000;
@@ -339,8 +340,10 @@
         try {
             const d = await blobToB64(rec.blob);
             const ref = db.collection(COL).doc();
+            const base = { d, m: rec.mime.slice(0, 60), s: rec.dur, ts: firebase.firestore.FieldValue.serverTimestamp() };
             await Promise.race([
-                ref.set({ d, m: rec.mime.slice(0, 60), s: rec.dur, ts: firebase.firestore.FieldValue.serverTimestamp() }),
+                ref.set({ ...base, expire_at: firebase.firestore.Timestamp.fromMillis(Date.now() + VOICE_TTL_MS) })
+                    .catch((err) => (err && err.code === 'permission-denied' ? ref.set(base) : Promise.reject(err))),
                 new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 20000)),
             ]);
             const dur = rec.dur;

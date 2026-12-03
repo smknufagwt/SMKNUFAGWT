@@ -398,6 +398,7 @@
         };
         document.addEventListener('DOMContentLoaded', () => PrivacyBoard.init());
 
+        const CHAT_TTL_MS = 90 * 864e5;  // global_chat kedaluwarsa otomatis (TTL Firestore pada expire_at)
         const YT_ORIGIN = 'https://www.youtube-nocookie.com'; // origin player YouTube (iframe embed)
 
         const MediaPrefs = {
@@ -1017,7 +1018,7 @@ document.addEventListener('keydown', (e) => {
             
             startPresenceFallback() {
                 const ref = this.db.collection('presence_global').doc(this.presenceId);
-                const beat = () => ref.set({ ip: this.myIp, device: this.myDevice, ts: Date.now() }).catch(() => {});
+                const beat = () => ref.set({ ip: this.myIp, device: this.myDevice, ts: Date.now(), expire_at: firebase.firestore.Timestamp.fromMillis(Date.now() + 864e5) }).catch(() => {});
                 this._presenceBeat = beat;
                 beat();
                 this._presenceIntervalMs = 8000;
@@ -1744,7 +1745,8 @@ const onlineHtml = ids.map(key => {
                     ip: this._maskIp(this.myIp),
                     uid: this.presenceId,
                     text,
-                    ts: now
+                    ts: now,
+                    expire_at: firebase.firestore.Timestamp.fromMillis(now + CHAT_TTL_MS)
                 };
 
                 if (this.db) {

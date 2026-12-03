@@ -306,13 +306,16 @@ body.dashmin-body {
     .dashmin-main {
         max-width: 1320px; padding: 24px 32px 56px;
         display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; align-items: start;
-        grid-template-areas: "stats stats" "pending admins" "members members";
+        grid-template-areas: "stats stats" "pending admins" "members members" "chat chat";
     }
     .dashmin-main[hidden] { display: none; }
     .dashmin-stats { grid-area: stats; }
     .dashmin-main > .dashmin-section:nth-of-type(1) { grid-area: pending; }
     .dashmin-main > .dashmin-section:nth-of-type(2) { grid-area: members; }
     .dashmin-main > .dashmin-section:nth-of-type(3) { grid-area: admins; }
+    .dashmin-main > .dashmin-section:nth-of-type(4) { grid-area: chat; }
+    #dashmin-chat-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+    #dashmin-chat-list > .dashmin-empty { grid-column: 1 / -1; }
     #dashmin-members-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
     #dashmin-members-list > .dashmin-group-label, #dashmin-members-list > .dashmin-empty { grid-column: 1 / -1; }
     .dashmin-gate { margin-top: 120px; }
@@ -320,3 +323,101 @@ body.dashmin-body {
 @media (min-width: 1400px) {
     #dashmin-members-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* ── Moderasi chat: chip sumber, toolbar, baris pesan ──────────── */
+.dashmin-chips {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+    scrollbar-width: thin;
+}
+
+.dashmin-chip {
+    flex: 0 0 auto;
+    background: none;
+    border: 1px solid var(--chat-nav-border);
+    color: var(--chat-gold-dim);
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 0.68rem;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+.dashmin-chip:hover { border-color: var(--chat-gold); color: var(--chat-gold); }
+.dashmin-chip.is-active {
+    background: rgba(217, 192, 137, 0.15);
+    border-color: var(--chat-gold);
+    color: var(--chat-gold-bright);
+}
+
+.dashmin-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+.dashmin-toolbar-info { font-size: 0.68rem; color: var(--chat-gold-dim); }
+
+.dashmin-action-btn.is-danger { color: #ff9a9a; border-color: #a04d4d; }
+.dashmin-action-btn.is-danger:hover { background: rgba(230, 138, 138, 0.12); border-color: #e68a8a; }
+.dashmin-action-btn.is-armed { background: rgba(230, 138, 138, 0.2); color: #ffb4b4; border-color: #e68a8a; }
+
+.dashmin-chat-row { align-items: flex-start; }
+.dashmin-chat-text {
+    margin-top: 3px;
+    font-size: 0.74rem;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    cursor: pointer;
+}
+.dashmin-chat-text.is-open { display: block; -webkit-line-clamp: unset; }
+.dashmin-more { display: block; margin: 8px auto 0; }
+
+/* ── modal konfirmasi hapus massal ─────────────────────────────── */
+.dashmin-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(0, 0, 0, 0.72);
+}
+.dashmin-modal[hidden] { display: none; }
+.dashmin-modal-card {
+    width: min(420px, 100%);
+    background: #120d04;
+    border: 1px solid #a04d4d;
+    border-radius: 10px;
+    padding: 18px;
+    box-shadow: 0 0 24px rgba(230, 138, 138, 0.18);
+}
+.dashmin-modal-title { margin: 0 0 8px; font-size: 0.85rem; letter-spacing: 1px; color: #ffb4b4; }
+.dashmin-modal-body { margin: 0 0 12px; font-size: 0.72rem; line-height: 1.6; color: var(--chat-gold-dim); }
+.dashmin-modal-input {
+    width: 100%;
+    background: rgba(217, 192, 137, 0.05);
+    border: 1px solid var(--chat-nav-border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    color: var(--chat-gold-bright);
+    font-family: inherit;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    outline: none;
+}
+.dashmin-modal-input:focus { border-color: #e68a8a; }
+.dashmin-modal-progress { min-height: 1.1em; margin: 10px 0 0; font-size: 0.68rem; color: var(--chat-gold); }
+.dashmin-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }

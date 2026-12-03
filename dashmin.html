@@ -72,7 +72,41 @@
             </form>
             <div id="dashmin-admins-list"></div>
         </section>
+
+        <section class="dashmin-section" id="dashmin-chatmod">
+            <div class="dashmin-section-head">
+                <h2 class="dashmin-section-title" id="dashmin-chat-title">Moderasi Chat</h2>
+                <div class="dashmin-search">
+                    <span class="dashmin-search-icon">🔍</span>
+                    <input type="text" id="dashmin-chat-search" class="dashmin-search-input" placeholder="Cari pesan, nama, atau email (yang sudah dimuat)..." autocomplete="off">
+                    <button type="button" class="dashmin-search-clear" id="dashmin-chat-search-clear" hidden aria-label="Bersihkan pencarian">✕</button>
+                </div>
+            </div>
+            <div class="dashmin-chips" id="dashmin-chat-sources" role="group" aria-label="Sumber chat"></div>
+            <div class="dashmin-toolbar">
+                <span class="dashmin-toolbar-info" id="dashmin-chat-info">—</span>
+                <div class="dashmin-row-actions">
+                    <button type="button" class="dashmin-action-btn" id="dashmin-chat-refresh">↻ Muat ulang</button>
+                    <button type="button" class="dashmin-action-btn is-danger" id="dashmin-chat-delall" disabled>🗑 Hapus semua</button>
+                </div>
+            </div>
+            <div id="dashmin-chat-list"></div>
+            <button type="button" class="dashmin-btn dashmin-more" id="dashmin-chat-more" hidden>Muat lebih banyak</button>
+        </section>
     </main>
+
+    <div class="dashmin-modal" id="dashmin-modal" role="dialog" aria-modal="true" aria-labelledby="dashmin-modal-title" hidden>
+        <div class="dashmin-modal-card">
+            <h3 class="dashmin-modal-title" id="dashmin-modal-title"></h3>
+            <p class="dashmin-modal-body" id="dashmin-modal-body"></p>
+            <input type="text" class="dashmin-modal-input" id="dashmin-modal-input" placeholder="Ketik HAPUS" autocomplete="off" autocapitalize="characters" spellcheck="false">
+            <p class="dashmin-modal-progress" id="dashmin-modal-progress" role="status"></p>
+            <div class="dashmin-modal-actions">
+                <button type="button" class="dashmin-action-btn" id="dashmin-modal-cancel">Batal</button>
+                <button type="button" class="dashmin-action-btn is-reject" id="dashmin-modal-confirm" disabled>Hapus semua</button>
+            </div>
+        </div>
+    </div>
 
     <script>
         const FIREBASE_CONFIG = {

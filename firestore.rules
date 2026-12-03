@@ -133,10 +133,11 @@ service cloud.firestore {
       allow create, update, delete: if ownerOf(uid);
     }
 
-    // ── legacy: GlobalChat anonim (index.html) — sengaja terbuka ──
+    // ── legacy: GlobalChat anonim (index.html) — sengaja terbuka; hapus hanya admin (dashmin) ──
     match /global_chat/{doc} {
       allow read, create: if true;
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if isAdmin();
     }
     match /presence_global/{doc} {
       allow read, write: if true;
@@ -152,16 +153,22 @@ service cloud.firestore {
     }
 
     // Pesan suara (base64 Opus/AAC, maks ~30 dtk): dibuat sekali, hanya bisa dibaca per-ID (tanpa list).
+    // expire_at (opsional) = kunci TTL Firestore; hapus per-ID hanya admin (ikut terhapus saat pesan dihapus di dashmin).
     match /voice_notes/{vid} {
       allow get: if true;
       allow create: if vid.matches('^[A-Za-z0-9]{20}$') &&
-        request.resource.data.keys().hasOnly(['d','m','s','ts']) &&
+        request.resource.data.keys().hasOnly(['d','m','s','ts','expire_at']) &&
         request.resource.data.d is string && request.resource.data.d.size() <= 480000 &&
         request.resource.data.m is string && request.resource.data.m.size() <= 60 &&
         request.resource.data.m.matches('^audio/.*') &&
         request.resource.data.s is int && request.resource.data.s >= 1 && request.resource.data.s <= 31 &&
-        request.resource.data.ts == request.time;
-      allow list, update, delete: if false;
+        request.resource.data.ts == request.time &&
+        (!('expire_at' in request.resource.data) ||
+          (request.resource.data.expire_at is timestamp &&
+           request.resource.data.expire_at > request.time &&
+           request.resource.data.expire_at <= request.time + duration.value(366, 'd')));
+      allow list, update: if false;
+      allow delete: if isAdmin();
     }
 
     // Registri unik pengunjung: 1 doc per visitor-id, hanya bisa dibuat sekali (dedupe permanen server-side).
