@@ -18,7 +18,7 @@ A cyberpunk-themed web app built with vanilla JavaScript, Firebase, and OneSigna
 
 ## About
 
-SMK Nurul Falah is a school communication hub: a public live chat, class-based chat rooms, push notifications, a photo gallery, and a development journal, all in one cyberpunk-styled site.
+Nufabase is a school communication hub: a public live chat, class-based chat rooms, push notifications, a photo gallery, and a development journal, all in one cyberpunk-styled site.
 
 The whole project was designed, debugged, and deployed **from a mobile phone** (Xiaomi Redmi A8 Pro, 3 GB RAM / 32 GB ROM) in a mobile browser, with Claude as the AI coding partner. That constraint is why the code is plain, modular vanilla JS instead of a heavy toolchain.
 
