@@ -639,7 +639,9 @@
         document.getElementById('chat-room-placeholder').hidden = true;
         document.getElementById('chat-room-thread').hidden = true;
         teardownThread();
-        window.scrollTo(0, 0);
+        const term = window.location.hash === '#term' ? document.getElementById('term') : null;
+        if (term) { term.open = true; requestAnimationFrame(() => term.scrollIntoView()); }
+        else window.scrollTo(0, 0);
     }
 
     function render() {
