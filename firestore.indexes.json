@@ -29,30 +29,5 @@
       ]
     }
   ],
-  "fieldOverrides": [
-    {
-      "collectionGroup": "global_chat",
-      "fieldPath": "expire_at",
-      "ttl": true,
-      "indexes": []
-    },
-    {
-      "collectionGroup": "voice_notes",
-      "fieldPath": "expire_at",
-      "ttl": true,
-      "indexes": []
-    },
-    {
-      "collectionGroup": "presence_global",
-      "fieldPath": "expire_at",
-      "ttl": true,
-      "indexes": []
-    },
-    {
-      "collectionGroup": "chat_presence",
-      "fieldPath": "expire_at",
-      "ttl": true,
-      "indexes": []
-    }
-  ]
+  "fieldOverrides": []
 }
