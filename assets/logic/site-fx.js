@@ -437,6 +437,7 @@
                 const chatBtn = document.getElementById('chat-btn');
                 if (chatBtn) chatBtn.style.display = 'flex';
                 if (typeof GlobalChat !== 'undefined') GlobalChat.start();
+                else document.addEventListener('DOMContentLoaded', () => { if (typeof GlobalChat !== 'undefined') GlobalChat.start(); }, { once: true });
 
                 this.fetchGallery(); 
                 this.startLatency(); 
