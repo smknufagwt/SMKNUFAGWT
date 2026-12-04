@@ -330,8 +330,7 @@ Found a bug or have a feature idea? [Open an issue](https://github.com/smknufagw
 **Arlingga Ainul Yakin**
 Fullstack Dev Engineer | Backend | DevOps | Frontend | AI Engineering
 
-📧 [smknufagwt@gmail.com](mailto:smknufagwt@gmail.com) · 🐙 [GitHub Issues](https://github.com/smknufagwt/SMKNUFAGWT/issues) · 🎨 [@arlingkin on TikTok](https://tiktok.com/@arlingkin)
-
+📧 [smknufagwt@gmail.com](mailto:smknufagwt@gmail.com) · 🐙 [GitHub Issues](https://github.com/smknufagwt/SMKNUFAGWT/issues) · 
 *Dedicated to the entire SMK Nurul Falah family: built with integrity, technical rigor, and a touch of cyberpunk imagination.*
 
 ### 🚀 **[Visit Live Demo](https://nufabase.web.app/)**
