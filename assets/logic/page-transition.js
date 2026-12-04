@@ -20,8 +20,11 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    // Sisi blog: tandai akses terbuka sebelum balik ke beranda
-    const btnKembali = document.getElementById('btn-kembali') || document.getElementById('chat-home-btn');
+    const ov = document.getElementById('overlay');
+    if (ov && ov.style.opacity === '0' && typeof GlobalChat !== 'undefined' && !GlobalChat.started) GlobalChat.start();
+
+    // Sisi blog/chat/dashmin: tandai akses terbuka sebelum balik ke beranda
+    const btnKembali = document.getElementById('btn-kembali') || document.getElementById('chat-home-btn') || document.querySelector('.dashmin-nav-title');
     if (btnKembali) {
         btnKembali.addEventListener('click', function (e) {
             e.preventDefault();

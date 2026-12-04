@@ -819,7 +819,19 @@ document.addEventListener('keydown', (e) => {
                 this._applyLiteMode(this.liteMode);
                 this.initBackgroundHandling();
 
+                window.addEventListener('pageshow', (e) => { if (e.persisted) this.resync(); });
+
                 this.init().catch(e => console.warn('[Chat] init gagal:', e));
+            },
+
+            resync() {
+                if (!this.db) return;
+                this.listen();
+                if (this.lastMsgs) {
+                    this.renderMarquee(this.lastMsgs);
+                    if (this.isOpen) this.renderMessages(this.lastMsgs);
+                }
+                if (this._presenceRepublish) this._presenceRepublish();
             },
 
             async init() {
@@ -838,15 +850,14 @@ document.addEventListener('keydown', (e) => {
                         // cek app [DEFAULT] (bukan apps.length): app 'chat' milik /chat bisa terbentuk lebih dulu
                         if (!firebase.apps.some(a => a.name === '[DEFAULT]')) firebase.initializeApp(FIREBASE_CONFIG);
                         this.db = firebase.firestore();
-                        try {
-                            await this.db.enablePersistence({ synchronizeTabs: true });
-                        } catch (e) {
+                        const persist = this.db.enablePersistence({ synchronizeTabs: true }).catch((e) => {
                             if (e.code === 'failed-precondition') {
                                 console.warn('[Chat] Persistence gagal (multi-tab tanpa sync):', e.message);
                             } else if (e.code === 'unimplemented') {
                                 console.warn('[Chat] Persistence tidak didukung browser ini.');
                             }
-                        }
+                        });
+                        await Promise.race([persist, new Promise((r) => setTimeout(r, 1500))]);
                         this.listen();
                         await this._ipReady;
                         this.startPresence();
@@ -864,7 +875,8 @@ document.addEventListener('keydown', (e) => {
             },
 
             listen() {
-                this.db.collection('global_chat')
+                if (this.unsub) { try { this.unsub(); } catch (e) {} this.unsub = null; }
+                this.unsub = this.db.collection('global_chat')
                     .orderBy('ts', 'desc')
                     .limit(50)
                     .onSnapshot((snap) => {
@@ -942,6 +954,10 @@ document.addEventListener('keydown', (e) => {
 
                 const goOffline = () => { try { presenceRef.remove(); } catch (e) {} };
                 window.addEventListener('pagehide', goOffline); // pagehide cukup; beforeunload bisa memblok bfcache
+                this._presenceRepublish = () => {
+                    presenceRef.set({ ipKey: myIpKey, ip: this.myIp, device: this.myDevice, ts: firebase.database.ServerValue.TIMESTAMP }).catch(() => {});
+                    presenceRef.onDisconnect().remove().catch(() => {});
+                };
 
                 // onValue di sini PUSH dari server tiap ada perubahan — bukan polling —
                 
