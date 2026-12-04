@@ -18,7 +18,7 @@ importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js');
 // [1] CONFIG — Ubah sesuai kebutuhan
 // ============================================================
 const CONFIG = {
-  CACHE_NAME: 'nufa-cache-v10',
+  CACHE_NAME: 'nufa-cache-v11',
   THUMB_CACHE_NAME: 'nufa-yt-thumb-v1',
   RUNTIME_CACHE_MAX: 80,
   TRIM_EVERY: 10,          // trim cache tiap N penulisan, bukan tiap request
@@ -253,7 +253,7 @@ const SyncModule = {
           fields: {
             ip:   { stringValue: String(msg.ip   || 'UNKNOWN').slice(0, 64) },
             uid:  { stringValue: String(msg.uid  || 'SW-sync').slice(0, 128) },
-            text: { stringValue: String(msg.text || '').slice(0, 1024) },
+            text: { stringValue: String(msg.text || '').slice(0, 2048) },
             ts:   { integerValue: String(msg.ts || Date.now()) },
           }
         };
@@ -299,7 +299,7 @@ const MessageModule = {
         await SyncModule.enqueue({
           ip:   String(payload.ip  || '').slice(0, 64),
           uid:  String(payload.uid || '').slice(0, 128),
-          text: payload.text.slice(0, 1024),
+          text: payload.text.slice(0, 2048),
           ts:   Number(payload.ts) || Date.now(),
         });
         if (self.registration.sync) {

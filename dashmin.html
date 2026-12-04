@@ -14,7 +14,7 @@
 </head>
 <body class="dashmin-body">
     <nav class="dashmin-nav">
-        <span class="dashmin-nav-title">DASHMIN</span>
+        <a class="dashmin-nav-title" href="/" aria-label="Kembali ke beranda">DASHMIN</a>
         <span class="dashmin-nav-user" id="dashmin-nav-user"></span>
         <button class="dashmin-logout-btn" id="dashmin-logout-btn" type="button">Keluar</button>
     </nav>
@@ -103,10 +103,10 @@
         <div class="dashmin-modal-card is-edit">
             <h3 class="dashmin-modal-title" id="dashmin-edit-title">Edit pesan</h3>
             <p class="dashmin-modal-body" id="dashmin-edit-body"></p>
-            <textarea class="dashmin-modal-input" id="dashmin-edit-input" rows="5" maxlength="1000" spellcheck="false"></textarea>
+            <textarea class="dashmin-modal-input" id="dashmin-edit-input" rows="5" maxlength="2048" spellcheck="false"></textarea>
             <div class="dashmin-modal-meta">
                 <span id="dashmin-edit-hint">Pengguna akan melihat tanda &ldquo;diedit oleh admin&rdquo;.</span>
-                <span id="dashmin-edit-count">0/1000</span>
+                <span id="dashmin-edit-count">0/2048</span>
             </div>
             <p class="dashmin-modal-progress" id="dashmin-edit-status" role="status"></p>
             <div class="dashmin-modal-actions">

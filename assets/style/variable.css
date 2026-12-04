@@ -1271,3 +1271,6 @@ html[data-chat-theme="light"] .chat-nav-title { text-shadow: none; }
     outline: 2px solid var(--chat-accent, var(--neon, #0f0));
     outline-offset: 2px;
 }
+
+/* Penanda "diedit" / "diedit oleh admin" di pesan room: kecil & samar */
+.chat-thread-msg-time .chat-edited-tag { font-size: 0.75em; font-style: italic; opacity: 0.55; }

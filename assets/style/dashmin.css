@@ -555,3 +555,6 @@ textarea.dashmin-modal-input {
 @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; }
 }
+
+a.dashmin-nav-title { text-decoration: none; }
+a.dashmin-nav-title:hover { color: #fff3c4; }

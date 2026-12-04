@@ -59,7 +59,7 @@ service cloud.firestore {
           d.photo_url.matches('https://lh[0-9]\\.googleusercontent\\.com/.*'))) &&
         d.room_id == room &&
         d.user_id == request.auth.uid &&
-        d.content is string && d.content.size() > 0 && d.content.size() <= 1000 &&
+        d.content is string && d.content.size() > 0 && d.content.size() <= 2048 &&
         d.display_name is string && d.display_name.size() <= 60 &&
         d.created_at == request.time;
     }
@@ -90,12 +90,12 @@ service cloud.firestore {
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['content','edited_at','edited_by_admin']) &&
         !('edited_by_admin' in request.resource.data) &&
         request.resource.data.content is string &&
-        request.resource.data.content.size() > 0 && request.resource.data.content.size() <= 1000 &&
+        request.resource.data.content.size() > 0 && request.resource.data.content.size() <= 2048 &&
         request.resource.data.edited_at == request.time) ||
         (signedIn() && isAdmin() &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['content','edited_at','edited_by_admin']) &&
         request.resource.data.content is string &&
-        request.resource.data.content.size() > 0 && request.resource.data.content.size() <= 1000 &&
+        request.resource.data.content.size() > 0 && request.resource.data.content.size() <= 2048 &&
         request.resource.data.edited_at == request.time &&
         request.resource.data.edited_by_admin == true);
       allow delete: if signedIn() && canReadRoom(roomId) &&
@@ -147,7 +147,7 @@ service cloud.firestore {
       allow update: if signedIn() && isAdmin() &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text','edited_at','edited_by_admin']) &&
         request.resource.data.text is string &&
-        request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1000 &&
+        request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 2048 &&
         request.resource.data.edited_at == request.time &&
         request.resource.data.edited_by_admin == true;
       allow delete: if isAdmin();
@@ -212,7 +212,8 @@ service cloud.firestore {
         request.resource.data.user_id == request.auth.uid &&
         request.resource.data.poll_id == 'read_access' &&
         request.resource.data.choice in ['open','closed'];
-      allow delete: if false;
+      allow delete: if signedIn() && id == request.auth.uid + '_read_access' &&
+        resource.data.user_id == request.auth.uid;
     }
 
     match /polls/read_access {
@@ -224,7 +225,7 @@ service cloud.firestore {
     function pollCounterOk(o, c) {
       let vp = /databases/$(database)/documents/poll_votes/$(request.auth.uid + '_read_access');
       let old = exists(vp) ? get(vp).data.choice : '';
-      let nw = getAfter(vp).data.choice;
+      let nw = existsAfter(vp) ? getAfter(vp).data.choice : '';
       let r = request.resource.data;
       return r.keys().hasOnly(['open','closed']) &&
         r.open == o + (nw == 'open' ? 1 : 0) - (old == 'open' ? 1 : 0) &&

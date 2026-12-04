@@ -152,7 +152,7 @@
         </div>
         <div id="chat-compose">
             <div id="chat-field">
-                <textarea id="chat-input" rows="1" maxlength="1024" placeholder="Tulis pesan ke semua orang..." oninput="GlobalChat.autoGrow(this)"></textarea>
+                <textarea id="chat-input" rows="1" maxlength="2048" placeholder="Tulis pesan ke semua orang..." oninput="GlobalChat.autoGrow(this)"></textarea>
             </div>
             <button type="button" id="chat-send" onclick="GlobalChat.send()" aria-label="Kirim pesan" title="Kirim"><i class="fa-solid fa-paper-plane"></i></button>
         </div>
@@ -1766,7 +1766,7 @@ const onlineHtml = ids.map(key => {
                 this._lockSendButton(sendBtn, SEND_COOLDOWN_MS);
 
                 // Kata kasar otomatis disensor jadi tanda bintang sebelum disimpan.
-                const text = WordFilter.clean(rawText.slice(0, 1024));
+                const text = WordFilter.clean(rawText.slice(0, 2048));
 
                 if (!this.myIp && this._ipReady) await this._ipReady;
                 const payload = {

@@ -33,8 +33,8 @@
 
         const DATABASE_CONTENT = {
             home: `
-                <h2>PROFIL SEKOLAH</h2>
-                <p>Selamat datang di Sistem Informasi Digital <strong>SMK NURUL FALAH</strong>. Website ini didedikasikan sebagai media dokumentasi, informasi, dan portofolio digital siswa-siswi <strong>SMK Nurul Falah</strong>.</p>
+                <h2>Selamat datang di Sistem Informasi Digital NUFABASE SMK NURUL FALAH Portal Kreatif</h2>
+                <p>Website ini didedikasikan sebagai media dokumentasi, informasi, dan portofolio digital siswa-siswi <strong>SMK Nurul Falah</strong>.</p>
                 <br>
                 <div class="school-info-card">
                     <p>SMK Nurul Falah Berlokasi di jalan raya kauman, Desa Gedung wani timur, Margatiga, Lampung Timur, Provinsi LAMPUNG.</p>

@@ -998,9 +998,9 @@
 }
 
 .chat-msg .chat-edited {
-    font-size: 0.85em;
+    font-size: 0.72em;
     font-style: italic;
-    opacity: 0.8;
+    opacity: 0.55;
     margin-left: 2px;
 }
 

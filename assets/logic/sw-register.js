@@ -77,7 +77,7 @@
         const payload = {
           ip:   GlobalChat._maskIp(GlobalChat.myIp || 'OFFLINE'),
           uid:  GlobalChat.presenceId || 'SW-queue',
-          text: rawText.slice(0, 1024),
+          text: rawText.slice(0, 2048),
           ts:   Date.now(),
         };
 

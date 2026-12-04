@@ -62,9 +62,14 @@
         return p(d.getHours()) + '.' + p(d.getMinutes()) + ' · ' + d.getDate() + ' ' + mon[d.getMonth()] + ' ' + String(d.getFullYear()).slice(-2);
     }
 
-    function msgTimeLabel(msg) {
-        if (msg.edited_by_admin === true) return msgTime(msg.created_at) + ' · diedit oleh admin';
-        return msgTime(msg.created_at) + (msg.edited_at !== undefined ? ' · diedit' : '');
+    function setMsgTime(timeEl, msg) {
+        timeEl.textContent = msgTime(msg.created_at);
+        const tag = msg.edited_by_admin === true ? ' · diedit oleh admin' : (msg.edited_at !== undefined ? ' · diedit' : '');
+        if (!tag) return;
+        const span = document.createElement('span');
+        span.className = 'chat-edited-tag';
+        span.textContent = tag;
+        timeEl.appendChild(span);
     }
 
     function cycleAccountHint(el) {
@@ -292,7 +297,7 @@
 
         const time = document.createElement('span');
         time.className = 'chat-thread-msg-time';
-        time.textContent = msgTimeLabel(msg);
+        setMsgTime(time, msg);
 
         const head = document.createElement('div');
         head.className = 'chat-thread-msg-head';
@@ -345,7 +350,7 @@
         if (!el) return;
         el._raw = msg.content;
         if (!el.classList.contains('is-editing')) setContent(el, msg.content);
-        el.querySelector('.chat-thread-msg-time').textContent = msgTimeLabel(msg);
+        setMsgTime(el.querySelector('.chat-thread-msg-time'), msg);
         el._ts = msgMillis(msg);
         if (!inOrder(el)) { el.remove(); insertSorted(container, el); }
         refreshDaySeparators(container);
@@ -370,7 +375,7 @@
         box.className = 'chat-edit-box';
         const ta = document.createElement('textarea');
         ta.className = 'chat-edit-input';
-        ta.maxLength = 1000;
+        ta.maxLength = 2048;
         ta.rows = 3;
         ta.value = el._raw || '';
         const row = document.createElement('div');
@@ -391,7 +396,7 @@
         ta.focus();
 
         const doSave = async () => {
-            const text = ta.value.trim().slice(0, 1000);
+            const text = ta.value.trim().slice(0, 2048);
             if (!text) { showChatToast('Pesan tidak boleh kosong.'); return; }
             if (text === el._raw) { endEdit(el); return; }
             const bad = ChatFormat.validateEmbeds(text);
@@ -508,7 +513,7 @@
     let sendSkip = 0, sendSkipUid = null; // tingkat varian yang terakhir berhasil, per user
 
     async function sendMessage(roomId, content) {
-        const text = content.trim().slice(0, 1000);
+        const text = content.trim().slice(0, 2048);
         if (!db || !currentUser || !text) return;
         const doc = {
             room_id: roomId, user_id: currentUser.uid,
@@ -1315,27 +1320,33 @@
             box.querySelector('[data-bar="' + c + '"]').style.width = myVote ? pct + '%' : '0';
             box.querySelector('.chat-poll-opt[data-choice="' + c + '"]').classList.toggle('is-picked', myVote === c);
         });
-        document.getElementById('chat-poll-foot').textContent = (myVote ? 'Terima kasih! Kamu bisa ganti pilihan kapan saja. ' : '') +
-            total + ' suara · Aturan saat ini: ' + (readPolicy === 'open' ? 'semua bisa membaca' : 'khusus anggota kelas');
+        document.getElementById('chat-poll-foot').textContent = (myVote ? 'Terima kasih! Ketuk pilihanmu lagi untuk membatalkan, atau pilih yang lain untuk mengganti. ' : '') +
+            total + ' suara · Aturan saat ini: ' + (readPolicy === 'open' ? 'siapa saja boleh membaca' : 'hanya anggota kelas yang boleh membaca');
     }
 
     async function castVote(choice) {
-        if (!db || !currentUser || choice === myVote) return;
+        if (!db || !currentUser) return;
+        const clearing = choice === myVote; // ketuk pilihan yang sama lagi = batalkan suara
         const btns = document.querySelectorAll('#chat-poll .chat-poll-opt');
         btns.forEach((b) => { b.disabled = true; });
         const batch = db.batch();
         const tallyRef = db.collection('polls').doc('read_access');
         const next = { open: pollTally.open, closed: pollTally.closed };
+        const voteRef = db.collection('poll_votes').doc(currentUser.uid + '_read_access');
         if (myVote) next[myVote] = Math.max(0, next[myVote] - 1);
-        next[choice] += 1;
-        batch.set(db.collection('poll_votes').doc(currentUser.uid + '_read_access'), {
-            user_id: currentUser.uid, poll_id: 'read_access', choice: choice,
-            voted_at: firebase.firestore.FieldValue.serverTimestamp(),
-        });
+        if (clearing) {
+            batch.delete(voteRef);
+        } else {
+            next[choice] += 1;
+            batch.set(voteRef, {
+                user_id: currentUser.uid, poll_id: 'read_access', choice: choice,
+                voted_at: firebase.firestore.FieldValue.serverTimestamp(),
+            });
+        }
         batch.set(tallyRef, next);
         try {
             await batch.commit();
-            pollTally = next; myVote = choice;
+            pollTally = next; myVote = clearing ? null : choice;
             readPolicy = pollTally.open > pollTally.closed ? 'open' : 'closed';
         } catch (e) {
             await loadPoll(); // counter basi / ditolak rules: sinkron ulang

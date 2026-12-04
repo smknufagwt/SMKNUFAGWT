@@ -632,7 +632,7 @@
     let editItem = null;
     let editSrc = null;
     let editBusy = false;
-    const EDIT_MAX = 1000;
+    const EDIT_MAX = 2048;
 
     function editValue() { return el['edit-input'].value.trim(); }
 
