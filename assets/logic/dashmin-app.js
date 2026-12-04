@@ -26,7 +26,9 @@
          'member-search', 'member-search-clear',
          'chat-title', 'chat-sources', 'chat-search', 'chat-search-clear', 'chat-info', 'chat-refresh',
          'chat-delall', 'chat-list', 'chat-more', 'modal', 'modal-title', 'modal-body', 'modal-input',
-         'modal-progress', 'modal-cancel', 'modal-confirm'].forEach((id) => {
+         'modal-progress', 'modal-cancel', 'modal-confirm',
+         'edit-modal', 'edit-title', 'edit-body', 'edit-input', 'edit-count', 'edit-status',
+         'edit-cancel', 'edit-save'].forEach((id) => {
             el[id] = document.getElementById('dashmin-' + id);
         });
     }
@@ -424,18 +426,22 @@
 
     function pickRoomMsg(d) {
         const t = d.created_at && typeof d.created_at.toDate === 'function' ? d.created_at.toDate() : null;
-        return { name: d.display_name || d.user_id || 'Anonim', sub: d.user_email || '', text: d.content, time: t };
+        return {
+            name: d.display_name || d.user_id || 'Anonim', sub: d.user_email || '', text: d.content, time: t,
+            edited: d.edited_at !== undefined, byAdmin: d.edited_by_admin === true,
+        };
     }
     function roomSource(key, label) {
-        return { key: key, label: label, path: 'rooms/' + key + '/messages', orderBy: 'created_at', pick: pickRoomMsg };
+        return { key: key, label: label, path: 'rooms/' + key + '/messages', orderBy: 'created_at', textField: 'content', pick: pickRoomMsg };
     }
     const CHAT_SOURCES = [{
-        key: 'global', label: 'Global Live Chat', path: 'global_chat', orderBy: 'ts',
+        key: 'global', label: 'Global Live Chat', path: 'global_chat', orderBy: 'ts', textField: 'text',
         pick: (d) => ({
             name: d.ip || 'anon',
             sub: d.uid ? 'uid ' + String(d.uid).slice(0, 8) : '',
             text: d.text,
             time: d.ts ? new Date(d.ts) : null,
+            edited: d.edited_at !== undefined, byAdmin: d.edited_by_admin === true,
         }),
     }, roomSource('public', 'Publik'), roomSource('announcement', 'Pengumuman')]
         .concat(Object.keys(ROOM_LABELS).map((k) => roomSource(k, ROOM_LABELS[k])));
@@ -553,6 +559,12 @@
         const name = document.createElement('div');
         name.className = 'dashmin-row-name';
         name.textContent = v.name;
+        if (v.edited || v.byAdmin) {
+            const badge = document.createElement('span');
+            badge.className = 'dashmin-badge';
+            badge.textContent = v.byAdmin ? 'diedit oleh admin' : 'diedit';
+            name.appendChild(badge);
+        }
         const text = document.createElement('div');
         text.className = 'dashmin-chat-text';
         text.textContent = String(v.text == null ? '' : v.text).replace(VOICE_RE, '').trim() || '(kosong)';
@@ -566,6 +578,16 @@
 
         const actions = document.createElement('div');
         actions.className = 'dashmin-row-actions';
+        const edit = document.createElement('button');
+        edit.type = 'button';
+        edit.className = 'dashmin-action-btn is-edit';
+        edit.textContent = 'Edit';
+        if (hasVoice(v.text)) {
+            edit.disabled = true;
+            edit.title = 'Pesan suara tidak bisa diedit';
+        }
+        edit.addEventListener('click', () => openEditModal(item));
+        actions.appendChild(edit);
         const del = document.createElement('button');
         del.type = 'button';
         del.className = 'dashmin-action-btn is-revoke';
@@ -601,6 +623,88 @@
         chatItems = chatItems.filter((i) => i !== item);
         renderChat();
         showToast('Pesan dihapus.');
+    }
+
+    function hasVoice(text) {
+        return /\{voice:[A-Za-z0-9]{20}\}/.test(String(text || ''));
+    }
+
+    let editItem = null;
+    let editSrc = null;
+    let editBusy = false;
+    const EDIT_MAX = 1000;
+
+    function editValue() { return el['edit-input'].value.trim(); }
+
+    function syncEditState() {
+        const len = el['edit-input'].value.length;
+        const v = editValue();
+        const orig = String(editSrc.pick(editItem.data).text == null ? '' : editSrc.pick(editItem.data).text);
+        el['edit-count'].textContent = len + '/' + EDIT_MAX;
+        el['edit-count'].classList.toggle('is-over', len > EDIT_MAX);
+        el['edit-save'].disabled = editBusy || !v || len > EDIT_MAX || v === orig.trim();
+    }
+
+    function openEditModal(item) {
+        if (chatBusy || editBusy) return;
+        const v = chatSrc.pick(item.data);
+        if (hasVoice(v.text)) return;
+        editItem = item;
+        editSrc = chatSrc;
+        el['edit-title'].textContent = 'Edit pesan — ' + chatSrc.label;
+        el['edit-body'].textContent = v.name + (v.time ? ' • ' + v.time.toLocaleString('id-ID') : '');
+        el['edit-input'].value = String(v.text == null ? '' : v.text);
+        el['edit-input'].disabled = false;
+        el['edit-status'].textContent = '';
+        el['edit-cancel'].disabled = false;
+        syncEditState();
+        el['edit-modal'].hidden = false;
+        el['edit-input'].focus();
+    }
+
+    function closeEditModal() {
+        if (editBusy) return;
+        el['edit-modal'].hidden = true;
+        editItem = null;
+        editSrc = null;
+    }
+
+    async function saveEdit() {
+        if (editBusy || !editItem) return;
+        const item = editItem;
+        const src = editSrc;
+        const text = editValue();
+        if (!text || text.length > EDIT_MAX) return;
+        editBusy = true;
+        el['edit-save'].disabled = true;
+        el['edit-cancel'].disabled = true;
+        el['edit-input'].disabled = true;
+        el['edit-status'].textContent = 'Menyimpan...';
+        const patch = {
+            edited_at: firebase.firestore.FieldValue.serverTimestamp(),
+            edited_by_admin: true,
+        };
+        patch[src.textField] = text;
+        try {
+            await item.ref.update(patch);
+        } catch (e) {
+            editBusy = false;
+            el['edit-input'].disabled = false;
+            el['edit-cancel'].disabled = false;
+            el['edit-status'].textContent = 'Gagal menyimpan: ' + (e.code || e.message)
+                + (e.code === 'permission-denied' ? ' — pastikan firestore.rules terbaru sudah ter-deploy.' : '');
+            syncEditState();
+            return;
+        }
+        editBusy = false;
+        const next = Object.assign({}, item.data, { edited_at: new Date(), edited_by_admin: true });
+        next[src.textField] = text;
+        item.data = next;
+        el['edit-modal'].hidden = true;
+        editItem = null;
+        editSrc = null;
+        if (src === chatSrc) renderChat();
+        showToast('Pesan diedit.');
     }
 
     function openWipeModal() {
@@ -697,10 +801,19 @@
             el['modal-confirm'].disabled = chatBusy || e.target.value !== 'HAPUS';
         });
         el['modal-confirm'].addEventListener('click', runWipe);
+        el['edit-input'].addEventListener('input', syncEditState);
+        el['edit-input'].addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !el['edit-save'].disabled) saveEdit();
+        });
+        el['edit-save'].addEventListener('click', saveEdit);
+        el['edit-cancel'].addEventListener('click', closeEditModal);
+        el['edit-modal'].addEventListener('click', (e) => { if (e.target === el['edit-modal']) closeEditModal(); });
         el['modal-cancel'].addEventListener('click', closeModal);
         el.modal.addEventListener('click', (e) => { if (e.target === el.modal) closeModal(); });
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && !el.modal.hidden) closeModal();
+            if (e.key !== 'Escape') return;
+            if (!el['edit-modal'].hidden) closeEditModal();
+            else if (!el.modal.hidden) closeModal();
         });
     }
 

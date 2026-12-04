@@ -2,15 +2,41 @@
    sengaja tanpa backdrop-filter/animasi berat biar ringan & konsisten di semua browser. */
 * { box-sizing: border-box; }
 
+:root {
+    --dm-surface: rgba(var(--chat-gold-rgb), 0.045);
+    --dm-surface-2: rgba(var(--chat-gold-rgb), 0.09);
+    --dm-line: rgba(var(--chat-gold-rgb), 0.22);
+    --dm-ok: #9ee6a0;
+    --dm-ok-line: #4d7a4f;
+    --dm-bad: #e68a8a;
+    --dm-bad-line: #7a4d4d;
+    --dm-info: #8fc8ff;
+    --dm-info-line: #44688a;
+    --dm-radius: 12px;
+}
+
 body.dashmin-body {
     margin: 0;
     min-height: 100vh;
-    background: #060502;
+    background:
+        radial-gradient(900px 420px at 50% -120px, rgba(var(--chat-gold-rgb), 0.10), transparent 70%),
+        #060502;
     color: var(--chat-gold);
     font-family: var(--font-main, 'Share Tech Mono', monospace);
+    -webkit-tap-highlight-color: transparent;
 }
 
+button { -webkit-appearance: none; appearance: none; }
+:where(button, input, textarea):focus-visible {
+    outline: 2px solid var(--chat-gold-bright);
+    outline-offset: 2px;
+}
+
+/* ── nav ─────────────────────────────────────────────────────── */
 .dashmin-nav {
+    position: sticky;
+    top: 0;
+    z-index: 40;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -21,120 +47,145 @@ body.dashmin-body {
 }
 
 .dashmin-nav-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     color: var(--chat-gold-bright);
     font-weight: 700;
     letter-spacing: 3px;
     font-size: 1rem;
 }
+.dashmin-nav-title::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--chat-gold-bright);
+    box-shadow: 0 0 8px var(--chat-gold-glow);
+}
 
 .dashmin-nav-user {
     margin-left: auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: 0.7rem;
     color: var(--chat-gold-dim);
 }
 
 .dashmin-logout-btn {
+    flex-shrink: 0;
     background: none;
     border: 1px solid var(--chat-nav-border);
     color: var(--chat-gold);
-    padding: 5px 10px;
-    border-radius: 5px;
+    padding: 6px 12px;
+    border-radius: 999px;
     font-family: inherit;
     font-size: 0.68rem;
     cursor: pointer;
 }
-.dashmin-logout-btn:hover { border-color: var(--chat-gold); }
+.dashmin-logout-btn:hover { border-color: var(--chat-gold); background: var(--dm-surface); }
 
 .dashmin-main {
-    max-width: 720px;
+    max-width: 760px;
     margin: 0 auto;
-    padding: 16px 14px 40px;
+    padding: 16px 14px 48px;
 }
 
+/* ── gate (login / memuat) ───────────────────────────────────── */
 .dashmin-gate {
     max-width: 360px;
-    margin: 80px auto 0;
+    margin: 72px auto 0;
     text-align: center;
-    padding: 0 16px;
+    padding: 28px 20px;
+    border: 1px solid var(--dm-line);
+    border-radius: var(--dm-radius);
+    background: var(--dm-surface);
 }
-
 .dashmin-gate p {
     color: var(--chat-gold-dim);
     font-size: 0.8rem;
     line-height: 1.6;
-    margin-bottom: 16px;
+    margin: 0 0 16px;
 }
-
 .dashmin-gate-icon {
     font-size: 2.2rem;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
     filter: drop-shadow(0 0 10px var(--chat-gold-glow));
 }
 
 .dashmin-btn {
-    background: rgba(217, 192, 137, 0.15);
+    background: rgba(var(--chat-gold-rgb), 0.15);
     border: 1px solid var(--chat-gold-dim);
     color: var(--chat-gold-bright);
-    border-radius: 6px;
-    padding: 9px 18px;
+    border-radius: 999px;
+    padding: 9px 20px;
     font-family: inherit;
     font-weight: 700;
     font-size: 0.75rem;
     cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
 }
-.dashmin-btn:hover { border-color: var(--chat-gold); }
+.dashmin-btn:hover { border-color: var(--chat-gold); background: rgba(var(--chat-gold-rgb), 0.22); }
 .dashmin-btn:disabled { opacity: 0.4; cursor: default; }
 
+/* ── section = kartu ─────────────────────────────────────────── */
 .dashmin-section {
-    margin-bottom: 28px;
+    margin-bottom: 18px;
+    padding: 16px;
+    border: 1px solid var(--dm-line);
+    border-radius: var(--dm-radius);
+    background: var(--dm-surface);
 }
 
 .dashmin-section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     font-size: 0.82rem;
     font-weight: 700;
     letter-spacing: 1.5px;
     color: var(--chat-gold-bright);
-    margin: 0 0 10px;
+    margin: 0 0 12px;
+}
+.dashmin-section-title::before {
+    content: "";
+    width: 3px;
+    height: 14px;
+    border-radius: 2px;
+    background: var(--chat-gold);
 }
 
-/* ── header section (judul + search) ────────────────────────────── */
 .dashmin-section-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
     flex-wrap: wrap;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
 }
-
 .dashmin-section-head .dashmin-section-title { margin-bottom: 0; }
 
+/* ── search & form ───────────────────────────────────────────── */
 .dashmin-search {
     display: flex;
     align-items: center;
     gap: 6px;
     min-width: 220px;
     flex: 1;
-    max-width: 320px;
-    padding: 7px 12px;
-    border: 1px solid var(--chat-nav-border);
+    max-width: 340px;
+    padding: 8px 12px;
+    border: 1px solid var(--dm-line);
     border-radius: 999px;
-    background: rgba(217, 192, 137, 0.05);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    background: rgba(0, 0, 0, 0.25);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
-
 .dashmin-search:focus-within {
     border-color: var(--chat-gold);
-    background: rgba(217, 192, 137, 0.09);
-    box-shadow: 0 0 0 3px rgba(217, 192, 137, 0.12), 0 0 10px var(--chat-gold-glow);
+    box-shadow: 0 0 0 3px rgba(var(--chat-gold-rgb), 0.12);
 }
-
-.dashmin-search-icon {
-    font-size: 0.75rem;
-    opacity: 0.7;
-    flex-shrink: 0;
-}
-
+.dashmin-search-icon { font-size: 0.75rem; opacity: 0.7; flex-shrink: 0; }
 .dashmin-search-input {
     flex: 1;
     min-width: 0;
@@ -143,11 +194,9 @@ body.dashmin-body {
     outline: none;
     color: var(--chat-gold-bright);
     font-family: inherit;
-    font-size: 0.72rem;
+    font-size: 0.74rem;
 }
-
 .dashmin-search-input::placeholder { color: var(--chat-gold-dim); }
-
 .dashmin-search-clear {
     flex-shrink: 0;
     background: none;
@@ -156,117 +205,154 @@ body.dashmin-body {
     font-size: 0.7rem;
     line-height: 1;
     cursor: pointer;
-    padding: 2px;
+    padding: 3px;
     border-radius: 50%;
     transition: color 0.15s ease, background 0.15s ease;
 }
+.dashmin-search-clear:hover { color: var(--chat-gold-bright); background: rgba(var(--chat-gold-rgb), 0.15); }
 
-.dashmin-search-clear:hover {
-    color: var(--chat-gold-bright);
-    background: rgba(217, 192, 137, 0.15);
+.dashmin-form {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
 }
+.dashmin-form .dashmin-search-input {
+    flex: 1;
+    min-width: 200px;
+    padding: 9px 14px;
+    border: 1px solid var(--dm-line);
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.25);
+}
+.dashmin-form .dashmin-search-input:focus { border-color: var(--chat-gold); }
 
 .dashmin-empty {
     color: var(--chat-gold-dim);
     font-size: 0.75rem;
-    padding: 10px 0;
+    padding: 14px 0;
+    text-align: center;
 }
 
+/* ── row ─────────────────────────────────────────────────────── */
 .dashmin-row {
     display: flex;
     align-items: center;
     gap: 10px;
     padding: 10px 12px;
     margin-bottom: 8px;
-    border: 1px solid var(--chat-nav-border);
-    border-radius: 6px;
-    background: rgba(217, 192, 137, 0.05);
+    border: 1px solid var(--dm-line);
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.22);
     flex-wrap: wrap;
+    transition: border-color 0.15s ease, background 0.15s ease;
 }
+.dashmin-row:hover { border-color: rgba(var(--chat-gold-rgb), 0.5); background: var(--dm-surface-2); }
 
-.dashmin-row-info {
-    flex: 1;
-    min-width: 160px;
-}
-
+.dashmin-row-info { flex: 1; min-width: 160px; }
 .dashmin-row-name {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
     font-size: 0.8rem;
     font-weight: 700;
+    overflow-wrap: anywhere;
 }
-
 .dashmin-row-sub {
     font-size: 0.65rem;
     color: var(--chat-gold-dim);
     margin-top: 2px;
+    overflow-wrap: anywhere;
 }
+.dashmin-row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
-.dashmin-row-actions {
-    display: flex;
-    gap: 6px;
-}
-
+/* ── tombol aksi (pill) ──────────────────────────────────────── */
 .dashmin-action-btn {
     background: none;
     border: 1px solid var(--chat-gold-dim);
     color: var(--chat-gold);
-    padding: 5px 10px;
-    border-radius: 5px;
+    padding: 6px 12px;
+    border-radius: 999px;
     font-family: inherit;
     font-size: 0.68rem;
     cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
 }
-.dashmin-action-btn:hover { border-color: var(--chat-gold); }
-.dashmin-action-btn.is-approve { color: #9ee6a0; border-color: #4d7a4f; }
+.dashmin-action-btn:hover { border-color: var(--chat-gold); background: var(--dm-surface-2); }
+.dashmin-action-btn.is-approve { color: var(--dm-ok); border-color: var(--dm-ok-line); }
+.dashmin-action-btn.is-approve:hover { background: rgba(158, 230, 160, 0.1); border-color: var(--dm-ok); }
+.dashmin-action-btn.is-edit { color: var(--dm-info); border-color: var(--dm-info-line); }
+.dashmin-action-btn.is-edit:hover { background: rgba(143, 200, 255, 0.1); border-color: var(--dm-info); }
 .dashmin-action-btn.is-reject,
-.dashmin-action-btn.is-revoke { color: #e68a8a; border-color: #7a4d4d; }
+.dashmin-action-btn.is-revoke { color: var(--dm-bad); border-color: var(--dm-bad-line); }
+.dashmin-action-btn.is-reject:hover,
+.dashmin-action-btn.is-revoke:hover { background: rgba(230, 138, 138, 0.1); border-color: var(--dm-bad); }
 .dashmin-action-btn:disabled { opacity: 0.4; pointer-events: none; }
 
 .dashmin-group-label {
     font-size: 0.68rem;
     letter-spacing: 1px;
     color: var(--chat-gold-dim);
-    margin: 14px 0 6px;
+    margin: 16px 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px dashed var(--dm-line);
 }
+.dashmin-group-label:first-child { margin-top: 0; }
 
-/* ── stat bar ringkasan di atas dashboard ──────────────────────── */
+/* ── stat ringkasan ──────────────────────────────────────────── */
 .dashmin-stats {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
-    margin-bottom: 24px;
+    margin-bottom: 18px;
 }
-
 .dashmin-stat {
-    flex: 1;
-    text-align: center;
-    padding: 12px 8px;
-    border: 1px solid var(--chat-nav-border);
-    border-radius: 8px;
-    background: rgba(217, 192, 137, 0.05);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 14px 14px 12px;
+    border: 1px solid var(--dm-line);
+    border-radius: var(--dm-radius);
+    background: var(--dm-surface);
+    overflow: hidden;
 }
-
+.dashmin-stat::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: var(--chat-gold);
+}
+.dashmin-stat:nth-child(1)::before { background: #f2c26b; }
+.dashmin-stat:nth-child(2)::before { background: var(--dm-ok); }
+.dashmin-stat:nth-child(3)::before { background: var(--chat-gold-bright); }
+.dashmin-stat:nth-child(4)::before { background: var(--dm-info); }
+.dashmin-stat-icon { font-size: 1rem; opacity: 0.9; }
 .dashmin-stat-value {
     display: block;
-    font-size: 1.3rem;
+    font-size: 1.5rem;
     font-weight: 700;
+    line-height: 1.1;
     color: var(--chat-gold-bright);
     text-shadow: 0 0 8px var(--chat-gold-glow);
 }
-
 .dashmin-stat-label {
     display: block;
     font-size: 0.62rem;
     letter-spacing: 1.5px;
+    text-transform: uppercase;
     color: var(--chat-gold-dim);
-    margin-top: 3px;
 }
 
-/* ── avatar bulat inisial di tiap row ───────────────────────────── */
+/* ── avatar ──────────────────────────────────────────────────── */
 .dashmin-avatar {
     flex-shrink: 0;
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
-    background: rgba(217, 192, 137, 0.15);
+    background: linear-gradient(135deg, rgba(var(--chat-gold-rgb), 0.28), rgba(var(--chat-gold-rgb), 0.08));
     border: 1px solid var(--chat-gold-dim);
     display: flex;
     align-items: center;
@@ -276,7 +362,20 @@ body.dashmin-body {
     color: var(--chat-gold-bright);
 }
 
-/* ── toast notifikasi ringan (error login dsb) ─────────────────── */
+/* ── badge kecil (mis. "diedit") ─────────────────────────────── */
+.dashmin-badge {
+    display: inline-block;
+    padding: 1px 7px;
+    border: 1px solid var(--dm-info-line);
+    border-radius: 999px;
+    font-size: 0.56rem;
+    font-weight: 400;
+    letter-spacing: 0.5px;
+    color: var(--dm-info);
+    background: rgba(143, 200, 255, 0.07);
+}
+
+/* ── toast ───────────────────────────────────────────────────── */
 .dashmin-toast {
     position: fixed;
     left: 50%;
@@ -288,16 +387,139 @@ body.dashmin-body {
     border: 1px solid var(--chat-gold-dim);
     color: var(--chat-gold-bright);
     font-size: 0.72rem;
-    border-radius: 8px;
+    border-radius: 999px;
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.2s ease, transform 0.2s ease;
-    z-index: 60;
+    z-index: 80;
+}
+.dashmin-toast.is-visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── moderasi chat ───────────────────────────────────────────── */
+.dashmin-chips {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+    scrollbar-width: thin;
+}
+.dashmin-chip {
+    flex: 0 0 auto;
+    background: none;
+    border: 1px solid var(--dm-line);
+    color: var(--chat-gold-dim);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 0.68rem;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+.dashmin-chip:hover { border-color: var(--chat-gold); color: var(--chat-gold); }
+.dashmin-chip.is-active {
+    background: rgba(var(--chat-gold-rgb), 0.18);
+    border-color: var(--chat-gold);
+    color: var(--chat-gold-bright);
 }
 
-.dashmin-toast.is-visible {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
+.dashmin-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+.dashmin-toolbar-info { font-size: 0.68rem; color: var(--chat-gold-dim); }
+
+.dashmin-action-btn.is-danger { color: #ff9a9a; border-color: #a04d4d; }
+.dashmin-action-btn.is-danger:hover { background: rgba(230, 138, 138, 0.12); border-color: var(--dm-bad); }
+.dashmin-action-btn.is-armed { background: rgba(230, 138, 138, 0.2); color: #ffb4b4; border-color: var(--dm-bad); }
+
+.dashmin-chat-row { align-items: flex-start; border-left: 3px solid rgba(var(--chat-gold-rgb), 0.5); }
+.dashmin-chat-text {
+    margin-top: 4px;
+    font-size: 0.76rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    cursor: pointer;
+}
+.dashmin-chat-text.is-open { display: block; -webkit-line-clamp: unset; }
+.dashmin-more { display: block; margin: 12px auto 0; }
+
+/* ── modal ───────────────────────────────────────────────────── */
+.dashmin-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(0, 0, 0, 0.74);
+}
+.dashmin-modal[hidden] { display: none; }
+.dashmin-modal-card {
+    width: min(440px, 100%);
+    max-height: 100%;
+    overflow-y: auto;
+    background: #120d04;
+    border: 1px solid #a04d4d;
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 0 24px rgba(230, 138, 138, 0.18);
+}
+.dashmin-modal-card.is-edit {
+    border-color: var(--dm-info-line);
+    box-shadow: 0 0 24px rgba(143, 200, 255, 0.12);
+}
+.dashmin-modal-title { margin: 0 0 8px; font-size: 0.85rem; letter-spacing: 1px; color: #ffb4b4; }
+.is-edit .dashmin-modal-title { color: var(--dm-info); }
+.dashmin-modal-body { margin: 0 0 12px; font-size: 0.72rem; line-height: 1.6; color: var(--chat-gold-dim); }
+.dashmin-modal-input {
+    width: 100%;
+    background: rgba(var(--chat-gold-rgb), 0.05);
+    border: 1px solid var(--dm-line);
+    border-radius: 8px;
+    padding: 9px 11px;
+    color: var(--chat-gold-bright);
+    font-family: inherit;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    outline: none;
+}
+.dashmin-modal-input:focus { border-color: #e68a8a; }
+textarea.dashmin-modal-input {
+    display: block;
+    min-height: 120px;
+    resize: vertical;
+    letter-spacing: 0;
+    line-height: 1.5;
+    font-size: 0.8rem;
+}
+.is-edit .dashmin-modal-input:focus { border-color: var(--dm-info); }
+.dashmin-modal-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 6px;
+    font-size: 0.62rem;
+    color: var(--chat-gold-dim);
+}
+.dashmin-modal-meta .is-over { color: var(--dm-bad); }
+.dashmin-modal-progress { min-height: 1.1em; margin: 10px 0 0; font-size: 0.68rem; color: var(--chat-gold); }
+.dashmin-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+/* ═══ Layar ≥ 600px: stat 4 kolom ═══ */
+@media (min-width: 600px) {
+    .dashmin-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 /* ═══ Desktop/PC (≥900px): dashboard grid 2 kolom ═══ */
@@ -305,7 +527,7 @@ body.dashmin-body {
     .dashmin-nav { padding-inline: max(14px, calc((100% - 1320px) / 2)); }
     .dashmin-main {
         max-width: 1320px; padding: 24px 32px 56px;
-        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; align-items: start;
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; align-items: start;
         grid-template-areas: "stats stats" "pending admins" "members members" "chat chat";
     }
     .dashmin-main[hidden] { display: none; }
@@ -324,100 +546,12 @@ body.dashmin-body {
     #dashmin-members-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-/* ── Moderasi chat: chip sumber, toolbar, baris pesan ──────────── */
-.dashmin-chips {
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    padding-bottom: 6px;
-    margin-bottom: 8px;
-    scrollbar-width: thin;
+@media (max-width: 420px) {
+    .dashmin-section { padding: 12px; }
+    .dashmin-section-head { flex-direction: column; align-items: stretch; gap: 10px; }
+    .dashmin-search { max-width: none; min-width: 0; width: 100%; }
 }
 
-.dashmin-chip {
-    flex: 0 0 auto;
-    background: none;
-    border: 1px solid var(--chat-nav-border);
-    color: var(--chat-gold-dim);
-    padding: 5px 11px;
-    border-radius: 999px;
-    font-family: inherit;
-    font-size: 0.68rem;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
 }
-.dashmin-chip:hover { border-color: var(--chat-gold); color: var(--chat-gold); }
-.dashmin-chip.is-active {
-    background: rgba(217, 192, 137, 0.15);
-    border-color: var(--chat-gold);
-    color: var(--chat-gold-bright);
-}
-
-.dashmin-toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-bottom: 10px;
-}
-.dashmin-toolbar-info { font-size: 0.68rem; color: var(--chat-gold-dim); }
-
-.dashmin-action-btn.is-danger { color: #ff9a9a; border-color: #a04d4d; }
-.dashmin-action-btn.is-danger:hover { background: rgba(230, 138, 138, 0.12); border-color: #e68a8a; }
-.dashmin-action-btn.is-armed { background: rgba(230, 138, 138, 0.2); color: #ffb4b4; border-color: #e68a8a; }
-
-.dashmin-chat-row { align-items: flex-start; }
-.dashmin-chat-text {
-    margin-top: 3px;
-    font-size: 0.74rem;
-    line-height: 1.45;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    cursor: pointer;
-}
-.dashmin-chat-text.is-open { display: block; -webkit-line-clamp: unset; }
-.dashmin-more { display: block; margin: 8px auto 0; }
-
-/* ── modal konfirmasi hapus massal ─────────────────────────────── */
-.dashmin-modal {
-    position: fixed;
-    inset: 0;
-    z-index: 70;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    background: rgba(0, 0, 0, 0.72);
-}
-.dashmin-modal[hidden] { display: none; }
-.dashmin-modal-card {
-    width: min(420px, 100%);
-    background: #120d04;
-    border: 1px solid #a04d4d;
-    border-radius: 10px;
-    padding: 18px;
-    box-shadow: 0 0 24px rgba(230, 138, 138, 0.18);
-}
-.dashmin-modal-title { margin: 0 0 8px; font-size: 0.85rem; letter-spacing: 1px; color: #ffb4b4; }
-.dashmin-modal-body { margin: 0 0 12px; font-size: 0.72rem; line-height: 1.6; color: var(--chat-gold-dim); }
-.dashmin-modal-input {
-    width: 100%;
-    background: rgba(217, 192, 137, 0.05);
-    border: 1px solid var(--chat-nav-border);
-    border-radius: 6px;
-    padding: 8px 10px;
-    color: var(--chat-gold-bright);
-    font-family: inherit;
-    font-size: 0.8rem;
-    letter-spacing: 2px;
-    outline: none;
-}
-.dashmin-modal-input:focus { border-color: #e68a8a; }
-.dashmin-modal-progress { min-height: 1.1em; margin: 10px 0 0; font-size: 0.68rem; color: var(--chat-gold); }
-.dashmin-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }

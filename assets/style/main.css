@@ -997,6 +997,13 @@
     margin-bottom: 2px; 
 }
 
+.chat-msg .chat-edited {
+    font-size: 0.85em;
+    font-style: italic;
+    opacity: 0.8;
+    margin-left: 2px;
+}
+
 .bumi-muter-3d {
   display: inline-block !important;
   transform-style: preserve-3d;

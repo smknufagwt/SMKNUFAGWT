@@ -1239,13 +1239,26 @@ const onlineHtml = ids.map(key => {
                 const newEls = [];
                 msgs.forEach(m => {
                     const k = key(m);
-                    if (existingKeys.has(k)) { lastEl = box.querySelector(`[data-key="${CSS.escape(k)}"]`); return; }
+                    if (existingKeys.has(k)) {
+                        lastEl = box.querySelector(`[data-key="${CSS.escape(k)}"]`);
+                        // Pesan diedit admin: node tidak di-rebuild, jadi isi + penanda diperbarui di tempat.
+                        if (lastEl && lastEl.dataset.sig !== undefined && lastEl.dataset.sig !== this._msgSig(m)) {
+                            lastEl.dataset.sig = this._msgSig(m);
+                            const ipEl = lastEl.querySelector('.chat-ip');
+                            const txEl = lastEl.querySelector('.chat-text');
+                            if (ipEl) ipEl.innerHTML = this._ipLine(m);
+                            if (txEl) txEl.innerHTML = ChatFormat.toHtml(WordFilter.clean(m.text));
+                            this._observeYtFacades();
+                        }
+                        return;
+                    }
                     const el = document.createElement('div');
                     el.className = 'chat-msg';
                     el.dataset.key = k;
+                    el.dataset.sig = this._msgSig(m);
                     el.dataset.ts = m.ts;
                     el.innerHTML = `
-                        <span class="chat-ip">${this._esc(m.ip === 'SYSTEM' ? 'SYSTEM' : (this._maskIp(m.ip) || 'ANONIM'))} • ${this._time(m.ts)}</span>
+                        <span class="chat-ip">${this._ipLine(m)}</span>
                         <span class="chat-text">${ChatFormat.toHtml(WordFilter.clean(m.text))}</span>
                     `;
                     if (lastEl && lastEl.nextSibling) box.insertBefore(el, lastEl.nextSibling);
@@ -1343,9 +1356,10 @@ const onlineHtml = ids.map(key => {
                         el.className = 'chat-msg';
                         el.dataset.key = k;
                         el.dataset.hist = '1';
+                        el.dataset.sig = this._msgSig(m);
                         el.dataset.ts = m.ts;
                         el.innerHTML = `
-                            <span class="chat-ip">${this._esc(m.ip === 'SYSTEM' ? 'SYSTEM' : (this._maskIp(m.ip) || 'ANONIM'))} • ${this._time(m.ts)}</span>
+                            <span class="chat-ip">${this._ipLine(m)}</span>
                             <span class="chat-text">${ChatFormat.toHtml(WordFilter.clean(m.text))}</span>
                         `;
                         anchor.after(el);
@@ -1445,6 +1459,20 @@ const onlineHtml = ids.map(key => {
 
             _maskIp(ip) {
                 return IpMask.apply(ip);
+            },
+
+            _editedTag(m) {
+                if (m.edited_by_admin === true) return ' <span class="chat-edited">diedit oleh admin</span>';
+                if (m.edited_at != null) return ' <span class="chat-edited">diedit</span>';
+                return '';
+            },
+
+            _ipLine(m) {
+                return this._esc(m.ip === 'SYSTEM' ? 'SYSTEM' : (this._maskIp(m.ip) || 'ANONIM')) + ' • ' + this._time(m.ts) + this._editedTag(m);
+            },
+
+            _msgSig(m) {
+                return (m.edited_by_admin === true ? 'a' : (m.edited_at != null ? 'e' : '')) + '|' + m.text;
             },
 
             _time(ts) {

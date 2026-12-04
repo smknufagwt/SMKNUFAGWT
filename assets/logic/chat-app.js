@@ -63,6 +63,7 @@
     }
 
     function msgTimeLabel(msg) {
+        if (msg.edited_by_admin === true) return msgTime(msg.created_at) + ' · diedit oleh admin';
         return msgTime(msg.created_at) + (msg.edited_at !== undefined ? ' · diedit' : '');
     }
 
@@ -400,6 +401,7 @@
                 await roomMsgs(roomId).doc(id).update({
                     content: text,
                     edited_at: firebase.firestore.FieldValue.serverTimestamp(),
+                    edited_by_admin: firebase.firestore.FieldValue.delete(),
                 });
                 el._raw = text;
                 setContent(el, text);
