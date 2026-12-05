@@ -23,10 +23,8 @@
     const ALL_ROOM_IDS = ['public', 'announcement'].concat(CLASS_ROOM_IDS);
 
     const ACCOUNT_HINT_MESSAGES = [
-        'Masuk dengan akun Google',
-        'Akses percakapan dengan email anda',
-        'Kelas kamu, obrolan kamu 🎓',
-        'Aman & privat, cukup 1x klik',
+        'Klik gembok ini untuk login 👉',
+        'Login Google, cukup 1x klik 👉',
     ];
 
     let db = null;
@@ -95,14 +93,17 @@
             el.classList.remove('is-scrambling');
             el.classList.add('is-visible');
             el.classList.remove('is-identity');
+            el.classList.add('is-signed');
+            el.title = label;
             // rainbow nyala tepat saat huruf terakhir ter-lock (onDone), bukan timer tebakan
             hintHandle = window.ScrambleFX.run(el, label, {
                 perCharMs: 60, tickMs: 35, holdMs: 0, loop: false,
                 onDone: () => el.classList.add('is-identity'),
             });
         } else {
-            el.classList.remove('is-identity');
+            el.classList.remove('is-identity', 'is-signed');
             el.classList.add('is-visible');
+            el.removeAttribute('title');
             hintIndex = 0;
             cycleAccountHint(el);
         }
@@ -809,22 +810,32 @@
         });
     }
 
+    function accountGlyph(name) {
+        const i = document.createElement('i');
+        i.className = 'fa-solid ' + name;
+        i.setAttribute('aria-hidden', 'true');
+        return i;
+    }
+
     function updateAccountIcon() {
         const iconEl = document.getElementById('chat-account-icon');
         const greetEl = document.getElementById('chat-room-greeting');
         if (!iconEl) return;
+        const btnEl = iconEl.closest('.chat-account-btn');
+        if (btnEl) btnEl.classList.toggle('is-signed', !!currentUser);
         if (currentUser && /^https:\/\//i.test(currentUser.photoURL || '')) {
             iconEl.classList.remove('is-locked');
             const img = document.createElement('img');
             img.src = currentUser.photoURL;
             img.alt = 'Akun';
+            img.referrerPolicy = 'no-referrer';
             iconEl.replaceChildren(img);
         } else if (currentUser) {
             iconEl.classList.remove('is-locked');
-            iconEl.textContent = '👤';
+            iconEl.replaceChildren(accountGlyph('fa-user'));
         } else {
             iconEl.classList.add('is-locked');
-            iconEl.textContent = '🔒';
+            iconEl.replaceChildren(accountGlyph('fa-lock'));
         }
         if (greetEl) {
             if (currentUser) {

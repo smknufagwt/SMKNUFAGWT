@@ -28,9 +28,31 @@
          'chat-delall', 'chat-list', 'chat-more', 'modal', 'modal-title', 'modal-body', 'modal-input',
          'modal-progress', 'modal-cancel', 'modal-confirm',
          'edit-modal', 'edit-title', 'edit-body', 'edit-input', 'edit-count', 'edit-status',
-         'edit-cancel', 'edit-save'].forEach((id) => {
+         'edit-cancel', 'edit-save',
+         'hist-btn', 'hist-count', 'hist-modal', 'hist-info', 'hist-search', 'hist-search-clear',
+         'hist-list', 'hist-refresh', 'hist-close', 'hist-done'].forEach((id) => {
             el[id] = document.getElementById('dashmin-' + id);
         });
+    }
+
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+
+    function icon(name) {
+        const svg = document.createElementNS(SVG_NS, 'svg');
+        svg.setAttribute('class', 'dm-ico');
+        svg.setAttribute('aria-hidden', 'true');
+        const use = document.createElementNS(SVG_NS, 'use');
+        use.setAttribute('href', '#i-' + name);
+        svg.appendChild(use);
+        return svg;
+    }
+
+    function emptyNode(text, iconName) {
+        const p = document.createElement('p');
+        p.className = 'dashmin-empty';
+        if (iconName) p.appendChild(icon(iconName));
+        p.appendChild(document.createTextNode(text));
+        return p;
     }
 
     function initials(label) {
@@ -75,7 +97,7 @@
             if (el['stat-pending']) el['stat-pending'].textContent = String(data.length);
             if (el['pending-title']) el['pending-title'].textContent = 'Permintaan Akses Kelas (' + data.length + ')';
             if (!data.length) {
-                el['pending-list'].innerHTML = '<p class="dashmin-empty">🎉 Tidak ada permintaan pending.</p>';
+                el['pending-list'].replaceChildren(emptyNode('Tidak ada permintaan pending.', 'check'));
                 return;
             }
 
@@ -190,7 +212,7 @@
             return;
         }
         if (!data.length) {
-            el['members-list'].innerHTML = '<p class="dashmin-empty">🔍 Tidak ada member yang cocok dengan pencarian.</p>';
+            el['members-list'].replaceChildren(emptyNode('Tidak ada member yang cocok dengan pencarian.', 'search'));
             return;
         }
 
@@ -290,11 +312,184 @@
             .onSnapshot(() => { if (first) { first = false; return; } loadPending(); }, () => {});
     }
 
+
+    // ── Riwayat login: daftar email di koleksi profiles (ditulis ensureProfile tiap login) ──
+    const HIST_MAX = 300;
+    let histItems = [];
+    let histQuery = '';
+    let histLoading = false;
+    let histError = '';
+    let histReturnFocus = null;
+
+    function toDate(v) {
+        if (!v) return null;
+        if (typeof v.toDate === 'function') return v.toDate();
+        const d = new Date(v);
+        return Number.isNaN(d.getTime()) ? null : d;
+    }
+
+    function timeAgo(date) {
+        if (!date) return 'Waktu tidak tercatat';
+        const sec = Math.max(0, Math.round((Date.now() - date.getTime()) / 1000));
+        if (sec < 60) return 'Baru saja';
+        const min = Math.floor(sec / 60);
+        if (min < 60) return min + ' menit lalu';
+        const hr = Math.floor(min / 60);
+        if (hr < 24) return hr + ' jam lalu';
+        const day = Math.floor(hr / 24);
+        if (day < 30) return day + ' hari lalu';
+        return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function histAvatar(item) {
+        const av = avatarEl(item.name || item.email);
+        if (/^https:\/\//i.test(item.avatar)) {
+            const img = document.createElement('img');
+            img.alt = '';
+            img.loading = 'lazy';
+            img.decoding = 'async';
+            img.referrerPolicy = 'no-referrer';
+            img.addEventListener('error', () => img.remove(), { once: true });
+            img.addEventListener('load', () => { av.textContent = ''; av.appendChild(img); }, { once: true });
+            img.src = item.avatar;
+        }
+        return av;
+    }
+
+    function renderHistory() {
+        const list = el['hist-list'];
+        if (!list) return;
+        const q = histQuery.trim().toLowerCase();
+        const shown = !q ? histItems : histItems.filter((h) =>
+            h.email.toLowerCase().includes(q) || h.name.toLowerCase().includes(q));
+
+        el['hist-info'].textContent = histLoading ? 'Memuat riwayat...'
+            : histError ? 'Gagal memuat riwayat.'
+                : (q ? shown.length + ' dari ' + histItems.length : histItems.length) + ' email pernah login'
+                    + (histItems.length >= HIST_MAX ? ' (' + HIST_MAX + ' terbaru)' : '');
+        el['hist-refresh'].disabled = histLoading;
+
+        if (histLoading) { list.replaceChildren(emptyNode('Memuat...', 'clock')); return; }
+        if (histError) { list.replaceChildren(emptyNode(histError, 'x')); return; }
+        if (!histItems.length) { list.replaceChildren(emptyNode('Belum ada email yang tercatat.', 'mail')); return; }
+        if (!shown.length) { list.replaceChildren(emptyNode('Tidak ada email yang cocok.', 'search')); return; }
+
+        const frag = document.createDocumentFragment();
+        shown.forEach((h) => {
+            const row = document.createElement('div');
+            row.className = 'dashmin-row';
+            row.setAttribute('role', 'listitem');
+            row.appendChild(histAvatar(h));
+
+            const info = document.createElement('div');
+            info.className = 'dashmin-row-info';
+            const name = document.createElement('div');
+            name.className = 'dashmin-row-name';
+            name.textContent = h.email;
+            const isMaster = ADMIN_EMAILS.includes(h.email.toLowerCase());
+            if (isMaster || h.isAdmin) {
+                const badge = document.createElement('span');
+                badge.className = 'dashmin-badge ' + (isMaster ? 'is-master' : 'is-admin');
+                badge.textContent = isMaster ? 'Master' : 'Admin';
+                name.appendChild(badge);
+            }
+            const sub = document.createElement('div');
+            sub.className = 'dashmin-row-sub';
+            sub.textContent = h.name || 'Tanpa nama';
+            info.append(name, sub);
+
+            const time = document.createElement('div');
+            time.className = 'dashmin-hist-time';
+            time.textContent = timeAgo(h.time);
+            if (h.time) time.title = h.time.toLocaleString('id-ID');
+
+            row.append(info, time);
+            frag.appendChild(row);
+        });
+        list.replaceChildren(frag);
+    }
+
+    async function loadHistory() {
+        if (histLoading || !db) return;
+        histLoading = true;
+        histError = '';
+        renderHistory();
+        try {
+            const snap = await db.collection('profiles').orderBy('last_login', 'desc').limit(HIST_MAX).get();
+            histItems = snap.docs.map((doc) => {
+                const d = doc.data();
+                return {
+                    id: doc.id,
+                    email: String(d.email || ''),
+                    name: String(d.full_name || ''),
+                    avatar: String(d.avatar_url || ''),
+                    isAdmin: d.is_admin === true,
+                    time: toDate(d.last_login),
+                };
+            }).filter((h) => h.email);
+            if (el['hist-count']) {
+                el['hist-count'].textContent = String(histItems.length);
+                el['hist-count'].hidden = false;
+            }
+        } catch (e) {
+            histError = 'Gagal memuat riwayat: ' + (e.code || e.message);
+        } finally {
+            histLoading = false;
+            renderHistory();
+        }
+    }
+
+    function openHistory() {
+        histReturnFocus = document.activeElement;
+        el['hist-modal'].hidden = false;
+        loadHistory();
+        el['hist-search'].focus({ preventScroll: true });
+    }
+
+    function closeHistory() {
+        el['hist-modal'].hidden = true;
+        if (histReturnFocus && typeof histReturnFocus.focus === 'function') histReturnFocus.focus({ preventScroll: true });
+        histReturnFocus = null;
+    }
+
+    function bindHistory() {
+        if (!el['hist-btn']) return;
+        el['hist-btn'].addEventListener('click', openHistory);
+        el['hist-refresh'].addEventListener('click', loadHistory);
+        el['hist-close'].addEventListener('click', closeHistory);
+        el['hist-done'].addEventListener('click', closeHistory);
+        el['hist-modal'].addEventListener('click', (e) => { if (e.target === el['hist-modal']) closeHistory(); });
+        el['hist-search'].addEventListener('input', (e) => {
+            histQuery = e.target.value;
+            el['hist-search-clear'].hidden = !histQuery;
+            renderHistory();
+        });
+        el['hist-search-clear'].addEventListener('click', () => {
+            histQuery = '';
+            el['hist-search'].value = '';
+            el['hist-search-clear'].hidden = true;
+            renderHistory();
+            el['hist-search'].focus();
+        });
+    }
+
+    function resetHistory() {
+        histItems = [];
+        histQuery = '';
+        histError = '';
+        if (el['hist-search']) el['hist-search'].value = '';
+        if (el['hist-search-clear']) el['hist-search-clear'].hidden = true;
+        if (el['hist-count']) el['hist-count'].hidden = true;
+        if (el['hist-btn']) el['hist-btn'].hidden = true;
+        if (el['hist-modal']) el['hist-modal'].hidden = true;
+    }
+
     function showGate(text, showBtn) {
         el.gate.hidden = false;
         el.dashboard.hidden = true;
         el['gate-text'].textContent = text;
         el['gate-btn'].hidden = !showBtn;
+        resetHistory();
     }
 
     async function loadAdmins() {
@@ -344,11 +539,8 @@
                 const isMaster = ADMIN_EMAILS.includes((adm.email || '').toLowerCase()) || adm.is_master;
                 if (isMaster) {
                     const badge = document.createElement('span');
-                    badge.style.fontSize = '0.72rem';
-                    badge.style.color = 'var(--chat-gold)';
-                    badge.style.fontWeight = '700';
-                    badge.style.padding = '4px 8px';
-                    badge.textContent = '👑 Master';
+                    badge.className = 'dashmin-badge is-master';
+                    badge.append(icon('star'), 'Master');
                     actions.appendChild(badge);
                 } else {
                     const revokeBtn = document.createElement('button');
@@ -392,7 +584,8 @@
 
             const submitBtn = el['add-admin-btn'];
             submitBtn.disabled = true;
-            submitBtn.textContent = 'Memproses...';
+            const submitLabel = submitBtn.querySelector('span') || submitBtn;
+            submitLabel.textContent = 'Memproses...';
 
             try {
                 const snap = await db.collection('profiles')
@@ -405,7 +598,7 @@
                 } else {
                     const targetDoc = snap.docs[0];
                     await db.collection('profiles').doc(targetDoc.id).update({ is_admin: true });
-                    showToast('🎉 ' + targetEmail + ' berhasil diangkat sebagai admin!');
+                    showToast(targetEmail + ' berhasil diangkat sebagai admin.');
                     emailInput.value = '';
                     loadAdmins();
                 }
@@ -413,7 +606,7 @@
                 showToast('Gagal mengangkat admin: ' + (err.message || err.code));
             } finally {
                 submitBtn.disabled = false;
-                submitBtn.textContent = '+ Angkat Admin';
+                submitLabel.textContent = 'Angkat Admin';
             }
         });
     }
@@ -544,7 +737,7 @@
             return;
         }
         if (!chatItems.length) { note(chatLoading ? 'Memuat...' : 'Belum ada pesan di sumber ini.'); return; }
-        if (!shown.length) { note('🔍 Tidak ada pesan yang cocok dengan pencarian.'); return; }
+        if (!shown.length) { note('Tidak ada pesan yang cocok dengan pencarian.'); return; }
         shown.forEach((item) => list.appendChild(chatRow(item)));
     }
 
@@ -812,7 +1005,8 @@
         el.modal.addEventListener('click', (e) => { if (e.target === el.modal) closeModal(); });
         document.addEventListener('keydown', (e) => {
             if (e.key !== 'Escape') return;
-            if (!el['edit-modal'].hidden) closeEditModal();
+            if (!el['hist-modal'].hidden) closeHistory();
+            else if (!el['edit-modal'].hidden) closeEditModal();
             else if (!el.modal.hidden) closeModal();
         });
     }
@@ -821,6 +1015,7 @@
         el.gate.hidden = true;
         el.dashboard.hidden = false;
         el['nav-user'].textContent = user.displayName || user.email || '';
+        el['hist-btn'].hidden = false;
         loadPending();
         loadMembers();
         loadAdmins();
@@ -870,6 +1065,7 @@
         bindMemberSearch();
         bindAdminForm();
         bindChatMod();
+        bindHistory();
 
         if (typeof firebase === 'undefined' || !firebase.firestore || !firebase.auth) {
             showGate('Layanan belum siap, muat ulang halaman.', false);
