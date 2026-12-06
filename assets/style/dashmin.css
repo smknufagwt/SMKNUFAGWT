@@ -424,7 +424,9 @@ button.dashmin-stat::after {
     line-height: 1;
     color: var(--accent);
 }
-button.dashmin-stat:hover { background: var(--dm-surface-2); border-color: var(--accent); }
+button.dashmin-stat::after { transition: transform 0.2s ease; }
+button.dashmin-stat[aria-expanded="true"]::after { transform: rotate(90deg); }
+button.dashmin-stat[aria-expanded="true"], button.dashmin-stat:hover { background: var(--dm-surface-2); border-color: var(--accent); }
 button.dashmin-stat:active { transform: scale(0.985); }
 button.dashmin-stat:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .dashmin-stat.is-pending { --accent: var(--dm-warn); }
@@ -459,6 +461,58 @@ button.dashmin-stat:focus-visible { outline: 2px solid var(--accent); outline-of
     letter-spacing: 1.5px;
     text-transform: uppercase;
     color: var(--dm-muted);
+}
+
+/* ── panel detail stat (inline) + item yang membuka sendiri-sendiri ── */
+.dashmin-stat-panel {
+    grid-column: 1 / -1;
+    padding: 14px;
+    border: 1px solid var(--dm-line);
+    border-radius: var(--dm-radius);
+    background: var(--dm-surface);
+}
+.dashmin-stat-panel[hidden] { display: none; }
+.dashmin-stat-panel .dashmin-hist-list { max-height: 60vh; }
+.dashmin-acc-item {
+    margin-bottom: 8px;
+    border: 1px solid var(--dm-line);
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.35);
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+.dashmin-acc-item:hover, .dashmin-acc-item.is-open { border-color: rgba(var(--chat-gold-rgb), 0.7); background: var(--dm-surface-2); }
+.dashmin-acc-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+.dashmin-acc-head:focus-visible { outline: 2px solid var(--chat-gold); outline-offset: -2px; border-radius: 10px; }
+.dashmin-acc-head::after {
+    content: "\203A";
+    flex-shrink: 0;
+    font-size: 1.4rem;
+    line-height: 1;
+    color: var(--chat-gold-bright);
+    transition: transform 0.2s ease;
+}
+.dashmin-acc-item.is-open > .dashmin-acc-head::after { transform: rotate(90deg); }
+.dashmin-acc-name { flex: 1; min-width: 0; }
+.dashmin-acc-head .dashmin-hist-time { margin-left: 0; width: auto; text-align: right; }
+.dashmin-acc-body { display: grid; gap: 4px; padding: 0 12px 12px 56px; }
+.dashmin-acc-body[hidden] { display: none; }
+.dashmin-acc-field { display: flex; gap: 8px; font-size: 0.78rem; }
+.dashmin-acc-key { flex: 0 0 64px; color: var(--dm-muted); }
+.dashmin-acc-val { min-width: 0; color: var(--dm-text); overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) {
+    button.dashmin-stat::after, .dashmin-acc-head::after, .dashmin-acc-item { transition: none; }
 }
 
 /* ── avatar ──────────────────────────────────────────────────── */

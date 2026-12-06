@@ -33,8 +33,8 @@
          'edit-cancel', 'edit-save',
          'hist-btn', 'hist-count', 'hist-modal', 'hist-info', 'hist-search', 'hist-search-clear',
          'hist-list', 'hist-refresh', 'hist-close', 'hist-done',
-         'detail-modal', 'detail-icon', 'detail-title', 'detail-info', 'detail-search', 'detail-search-clear',
-         'detail-list', 'detail-close', 'detail-done',
+         'detail-panel', 'detail-icon', 'detail-title', 'detail-info', 'detail-search', 'detail-search-clear',
+         'detail-list', 'detail-close',
          'confirm-modal', 'confirm-title', 'confirm-body', 'confirm-target', 'confirm-input',
          'confirm-ok', 'confirm-cancel'].forEach((id) => {
             el[id] = document.getElementById('dashmin-' + id);
@@ -61,15 +61,24 @@
         return p;
     }
 
-    function initials(label) {
-        const parts = String(label).trim().split(/\s+/).slice(0, 2);
-        return parts.map((p) => p[0] || '').join('').toUpperCase() || '?';
+    const IP_RE = /^(?:\d{1,3}(?:\.\d{1,3}){3}|[0-9a-f]*:[0-9a-f:.]+)$/i;
+    const EMAIL_RE = /^[^\s@]+@[^\s@]+$/;
+
+    // Badge bulat: voice note = "VN", IP = "IP", email = inisial dari nama email, selain itu inisial nama
+    function initials(label, kind) {
+        if (kind === 'voice') return 'VN';
+        const s = String(label == null ? '' : label).trim();
+        if (IP_RE.test(s)) return 'IP';
+        const isMail = EMAIL_RE.test(s);
+        const base = isMail ? s.split('@')[0].replace(/\d+/g, ' ') : s;
+        const parts = base.split(/[\s._+\-]+/).filter(Boolean).slice(0, 2);
+        return parts.map((p) => p[0]).join('').toUpperCase() || s.charAt(0).toUpperCase() || '?';
     }
 
-    function avatarEl(label) {
+    function avatarEl(label, kind) {
         const av = document.createElement('div');
         av.className = 'dashmin-avatar';
-        av.textContent = initials(label);
+        av.textContent = initials(label, kind);
         return av;
     }
 
@@ -151,10 +160,11 @@
         el['confirm-modal'].addEventListener('click', (e) => { if (e.target === el['confirm-modal']) closeConfirm(false); });
     }
 
-    // Detail kartu ringkasan (pending / member / admin / room)
+    // Detail kartu ringkasan (pending / member / admin / room): panel inline, bukan modal.
+    // Klik kartu (Chevron) membuka/menutup panel; klik tiap item membuka detailnya sendiri.
     let detailKey = '';
     let detailQuery = '';
-    let detailReturnFocus = null;
+    const detailOpen = new Set();
 
     function fmtDate(v, withTime) {
         const d = v && typeof v.toDate === 'function' ? v.toDate() : (v ? new Date(v) : null);
@@ -166,22 +176,25 @@
         pending: {
             title: 'Permintaan Pending', icon: 'clock', empty: 'Tidak ada permintaan pending.',
             rows: () => pendingItems.map((p) => ({
-                label: personLabel(p), sub: (p.user_email || '-') + ' • ' + (ROOM_LABELS[p.room_id] || p.room_id),
-                right: fmtDate(p.requested_at, true),
+                key: p.id, label: personLabel(p), right: fmtDate(p.requested_at, false),
+                fields: [['Email', p.user_email || '-'], ['Kelas', ROOM_LABELS[p.room_id] || p.room_id], ['Diminta', fmtDate(p.requested_at, true)]],
             })),
         },
         members: {
             title: 'Member Kelas', icon: 'user', empty: 'Belum ada member kelas.',
             rows: () => allMembers.map((m) => ({
-                label: personLabel(m), sub: (m.user_email || '-') + ' • ' + (ROOM_LABELS[m.room_id] || m.room_id),
-                right: 'Sejak ' + fmtDate(m.approved_at, false),
+                key: m.id, label: personLabel(m), right: fmtDate(m.approved_at, false),
+                fields: [['Email', m.user_email || '-'], ['Kelas', ROOM_LABELS[m.room_id] || m.room_id], ['Sejak', fmtDate(m.approved_at, false)]],
             })),
         },
         admins: {
             title: 'Daftar Admin', icon: 'shield', empty: 'Belum ada admin terdaftar.',
             rows: () => adminItems.map((a) => {
                 const master = ADMIN_EMAILS.includes((a.email || '').toLowerCase()) || a.is_master;
-                return { label: a.full_name || a.email || 'Admin', sub: a.email || a.id, right: master ? 'Master' : 'Admin' };
+                return {
+                    key: a.id || a.email, label: a.full_name || a.email || 'Admin', right: master ? 'Master' : 'Admin',
+                    fields: [['Email', a.email || a.id || '-'], ['Peran', master ? 'Master' : 'Admin']],
+                };
             }),
         },
         rooms: {
@@ -189,49 +202,87 @@
             rows: () => {
                 const rooms = [['public', 'Publik'], ['announcement', 'Pengumuman']].concat(Object.entries(ROOM_LABELS));
                 return rooms.map(([key, label]) => {
-                    if (!ROOM_LABELS[key]) return { label: label, sub: 'Ruang umum', right: 'Terbuka' };
+                    if (!ROOM_LABELS[key]) return { key: key, label: label, right: 'Terbuka', fields: [['Jenis', 'Ruang umum'], ['Akses', 'Terbuka untuk semua']] };
                     const mem = allMembers.filter((m) => m.room_id === key).length;
                     const pen = pendingItems.filter((p) => p.room_id === key).length;
-                    return { label: label, sub: mem + ' member • ' + pen + ' pending', right: 'Kelas' };
+                    return { key: key, label: label, right: 'Kelas', fields: [['Jenis', 'Kelas'], ['Member', String(mem)], ['Pending', String(pen)]] };
                 });
             },
         },
     };
+
+    function detailItem(x) {
+        const id = String(x.key != null ? x.key : x.label);
+        const open = detailOpen.has(id);
+        const item = document.createElement('div');
+        item.className = 'dashmin-acc-item' + (open ? ' is-open' : '');
+        item.setAttribute('role', 'listitem');
+
+        const head = document.createElement('button');
+        head.type = 'button';
+        head.className = 'dashmin-acc-head';
+        head.setAttribute('aria-expanded', String(open));
+        head.appendChild(avatarEl(x.label));
+        const name = document.createElement('span');
+        name.className = 'dashmin-row-name dashmin-acc-name';
+        name.textContent = x.label;
+        head.appendChild(name);
+        if (x.right) {
+            const right = document.createElement('span');
+            right.className = 'dashmin-hist-time';
+            right.textContent = x.right;
+            head.appendChild(right);
+        }
+
+        const body = document.createElement('div');
+        body.className = 'dashmin-acc-body';
+        body.hidden = !open;
+        x.fields.filter((f) => f[1]).forEach((f) => {
+            const line = document.createElement('div');
+            line.className = 'dashmin-acc-field';
+            const k = document.createElement('span');
+            k.className = 'dashmin-acc-key';
+            k.textContent = f[0];
+            const v = document.createElement('span');
+            v.className = 'dashmin-acc-val';
+            v.textContent = f[1];
+            line.append(k, v);
+            body.appendChild(line);
+        });
+
+        head.addEventListener('click', () => {
+            const now = !item.classList.contains('is-open');
+            item.classList.toggle('is-open', now);
+            head.setAttribute('aria-expanded', String(now));
+            body.hidden = !now;
+            if (now) detailOpen.add(id); else detailOpen.delete(id);
+        });
+        item.append(head, body);
+        return item;
+    }
 
     function renderDetail() {
         const view = DETAIL_VIEWS[detailKey];
         if (!view) return;
         const q = detailQuery.trim().toLowerCase();
         const all = view.rows();
-        const shown = !q ? all : all.filter((x) => (x.label + ' ' + x.sub).toLowerCase().includes(q));
+        const shown = !q ? all : all.filter((x) => (x.label + ' ' + x.fields.map((f) => f[1]).join(' ')).toLowerCase().includes(q));
         el['detail-info'].textContent = (q ? shown.length + ' dari ' + all.length : all.length) + ' data';
         if (!all.length) { el['detail-list'].replaceChildren(emptyNode(view.empty, view.icon)); return; }
         if (!shown.length) { el['detail-list'].replaceChildren(emptyNode('Tidak ada data yang cocok.', 'search')); return; }
         const frag = document.createDocumentFragment();
-        shown.forEach((x) => {
-            const row = document.createElement('div');
-            row.className = 'dashmin-row';
-            row.setAttribute('role', 'listitem');
-            row.appendChild(avatarEl(x.label));
-            const info = document.createElement('div');
-            info.className = 'dashmin-row-info';
-            const name = document.createElement('div');
-            name.className = 'dashmin-row-name';
-            name.textContent = x.label;
-            const sub = document.createElement('div');
-            sub.className = 'dashmin-row-sub';
-            sub.textContent = x.sub;
-            info.append(name, sub);
-            row.appendChild(info);
-            if (x.right) {
-                const right = document.createElement('div');
-                right.className = 'dashmin-hist-time';
-                right.textContent = x.right;
-                row.appendChild(right);
-            }
-            frag.appendChild(row);
-        });
+        shown.forEach((x) => frag.appendChild(detailItem(x)));
         el['detail-list'].replaceChildren(frag);
+    }
+
+    function refreshDetail() {
+        if (detailKey && el['detail-panel']) renderDetail();
+    }
+
+    function syncStatCards() {
+        document.querySelectorAll('.dashmin-stat[data-stat]').forEach((b) => {
+            b.setAttribute('aria-expanded', String(b.dataset.stat === detailKey));
+        });
     }
 
     function openDetail(key) {
@@ -239,30 +290,31 @@
         if (!view) return;
         detailKey = key;
         detailQuery = '';
-        detailReturnFocus = document.activeElement;
+        detailOpen.clear();
         el['detail-search'].value = '';
         el['detail-search-clear'].hidden = true;
         el['detail-title'].textContent = view.title;
         el['detail-icon'].setAttribute('href', '#i-' + view.icon);
         renderDetail();
-        el['detail-modal'].hidden = false;
-        el['detail-modal'].querySelector('.dashmin-modal-card').focus({ preventScroll: true });
+        el['detail-panel'].hidden = false;
+        syncStatCards();
+        el['detail-panel'].scrollIntoView({ block: 'nearest' });
     }
 
     function closeDetail() {
-        el['detail-modal'].hidden = true;
+        el['detail-panel'].hidden = true;
         detailKey = '';
-        if (detailReturnFocus && typeof detailReturnFocus.focus === 'function') detailReturnFocus.focus({ preventScroll: true });
-        detailReturnFocus = null;
+        detailOpen.clear();
+        syncStatCards();
     }
 
     function bindDetail() {
         document.querySelectorAll('.dashmin-stat[data-stat]').forEach((b) => {
-            b.addEventListener('click', () => openDetail(b.dataset.stat));
+            b.addEventListener('click', () => {
+                if (detailKey === b.dataset.stat) closeDetail(); else openDetail(b.dataset.stat);
+            });
         });
         el['detail-close'].addEventListener('click', closeDetail);
-        el['detail-done'].addEventListener('click', closeDetail);
-        el['detail-modal'].addEventListener('click', (e) => { if (e.target === el['detail-modal']) closeDetail(); });
         el['detail-search'].addEventListener('input', (e) => {
             detailQuery = e.target.value;
             el['detail-search-clear'].hidden = !detailQuery;
@@ -290,6 +342,7 @@
             const data = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
 
             pendingItems = data;
+            refreshDetail();
             if (el['stat-pending']) el['stat-pending'].textContent = String(data.length);
             if (el['pending-title']) el['pending-title'].textContent = 'Permintaan Akses Kelas (' + data.length + ')';
             if (!data.length) {
@@ -379,6 +432,7 @@
         try {
             const snap = await db.collection('room_members').get();
             allMembers = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+            refreshDetail();
             allMembers.sort((a, b) => (a.room_id === b.room_id
                 ? (a.user_name || '').localeCompare(b.user_name || '')
                 : (a.room_id || '').localeCompare(b.room_id || '')));
@@ -688,7 +742,7 @@
         if (el['hist-count']) el['hist-count'].hidden = true;
         if (el['hist-btn']) el['hist-btn'].hidden = true;
         if (el['hist-modal']) el['hist-modal'].hidden = true;
-        if (el['detail-modal'] && !el['detail-modal'].hidden) closeDetail();
+        if (detailKey) closeDetail();
         if (el['confirm-modal'] && !el['confirm-modal'].hidden) closeConfirm(false);
     }
 
@@ -715,6 +769,7 @@
             });
 
             adminItems = adminList;
+            refreshDetail();
             if (el['stat-admins']) el['stat-admins'].textContent = String(adminList.length);
             if (el['admins-title']) el['admins-title'].textContent = 'Kelola Admin (' + adminList.length + ')';
 
@@ -953,7 +1008,7 @@
         const v = chatSrc.pick(item.data);
         const row = document.createElement('div');
         row.className = 'dashmin-row dashmin-chat-row';
-        row.appendChild(avatarEl(v.name));
+        row.appendChild(avatarEl(v.name, hasVoice(v.text) ? 'voice' : ''));
 
         const info = document.createElement('div');
         info.className = 'dashmin-row-info';
@@ -1214,10 +1269,10 @@
         document.addEventListener('keydown', (e) => {
             if (e.key !== 'Escape') return;
             if (!el['confirm-modal'].hidden) closeConfirm(false);
-            else if (!el['detail-modal'].hidden) closeDetail();
             else if (!el['hist-modal'].hidden) closeHistory();
             else if (!el['edit-modal'].hidden) closeEditModal();
             else if (!el.modal.hidden) closeModal();
+            else if (detailKey) closeDetail();
         });
     }
 

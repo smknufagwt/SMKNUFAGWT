@@ -46,34 +46,50 @@
 
     <main class="dashmin-main" id="dashmin-dashboard" hidden>
         <div class="dashmin-stats" id="dashmin-stats">
-            <button type="button" class="dashmin-stat is-pending" data-stat="pending" aria-haspopup="dialog">
+            <button type="button" class="dashmin-stat is-pending" data-stat="pending" aria-expanded="false" aria-controls="dashmin-detail-panel">
                 <span class="dashmin-stat-icon" aria-hidden="true"><svg class="dm-ico" aria-hidden="true"><use href="#i-clock"/></svg></span>
                 <span class="dashmin-stat-body">
                     <span class="dashmin-stat-value" id="dashmin-stat-pending">—</span>
                     <span class="dashmin-stat-label">Pending</span>
                 </span>
             </button>
-            <button type="button" class="dashmin-stat is-members" data-stat="members" aria-haspopup="dialog">
+            <button type="button" class="dashmin-stat is-members" data-stat="members" aria-expanded="false" aria-controls="dashmin-detail-panel">
                 <span class="dashmin-stat-icon" aria-hidden="true"><svg class="dm-ico" aria-hidden="true"><use href="#i-user"/></svg></span>
                 <span class="dashmin-stat-body">
                     <span class="dashmin-stat-value" id="dashmin-stat-members">—</span>
                     <span class="dashmin-stat-label">Member</span>
                 </span>
             </button>
-            <button type="button" class="dashmin-stat is-admins" data-stat="admins" aria-haspopup="dialog">
+            <button type="button" class="dashmin-stat is-admins" data-stat="admins" aria-expanded="false" aria-controls="dashmin-detail-panel">
                 <span class="dashmin-stat-icon" aria-hidden="true"><svg class="dm-ico" aria-hidden="true"><use href="#i-shield"/></svg></span>
                 <span class="dashmin-stat-body">
                     <span class="dashmin-stat-value" id="dashmin-stat-admins">—</span>
                     <span class="dashmin-stat-label">Admin</span>
                 </span>
             </button>
-            <button type="button" class="dashmin-stat is-rooms" data-stat="rooms" aria-haspopup="dialog">
+            <button type="button" class="dashmin-stat is-rooms" data-stat="rooms" aria-expanded="false" aria-controls="dashmin-detail-panel">
                 <span class="dashmin-stat-icon" aria-hidden="true"><svg class="dm-ico" aria-hidden="true"><use href="#i-grid"/></svg></span>
                 <span class="dashmin-stat-body">
                     <span class="dashmin-stat-value">8</span>
                     <span class="dashmin-stat-label">Room</span>
                 </span>
             </button>
+            <section class="dashmin-stat-panel" id="dashmin-detail-panel" aria-labelledby="dashmin-detail-title" hidden>
+                <div class="dashmin-hist-head">
+                    <span class="dashmin-section-ico" aria-hidden="true"><svg class="dm-ico" aria-hidden="true"><use id="dashmin-detail-icon" href="#i-clock"/></svg></span>
+                    <div class="dashmin-section-heading-text">
+                        <h3 class="dashmin-modal-title" id="dashmin-detail-title">Detail</h3>
+                        <p class="dashmin-section-desc" id="dashmin-detail-info"></p>
+                    </div>
+                    <button type="button" class="dashmin-icon-btn" id="dashmin-detail-close" aria-label="Tutup"><svg class="dm-ico" aria-hidden="true"><use href="#i-x"/></svg></button>
+                </div>
+                <div class="dashmin-search is-block">
+                    <span class="dashmin-search-icon" aria-hidden="true"><svg class="dm-ico" aria-hidden="true"><use href="#i-search"/></svg></span>
+                    <input type="text" id="dashmin-detail-search" class="dashmin-search-input" placeholder="Cari..." autocomplete="off">
+                    <button type="button" class="dashmin-search-clear" id="dashmin-detail-search-clear" hidden aria-label="Bersihkan pencarian"><svg class="dm-ico" aria-hidden="true"><use href="#i-x"/></svg></button>
+                </div>
+                <div class="dashmin-hist-list" id="dashmin-detail-list" role="list"></div>
+            </section>
         </div>
 
         <section class="dashmin-section">
@@ -169,28 +185,6 @@
             <div class="dashmin-modal-actions">
                 <button type="button" class="dashmin-action-btn" id="dashmin-hist-refresh"><svg class="dm-ico" aria-hidden="true"><use href="#i-refresh"/></svg><span>Muat ulang</span></button>
                 <button type="button" class="dashmin-action-btn is-approve" id="dashmin-hist-done">Tutup</button>
-            </div>
-        </div>
-    </div>
-
-    <div class="dashmin-modal" id="dashmin-detail-modal" role="dialog" aria-modal="true" aria-labelledby="dashmin-detail-title" hidden>
-        <div class="dashmin-modal-card is-hist" tabindex="-1">
-            <div class="dashmin-hist-head">
-                <span class="dashmin-section-ico" aria-hidden="true"><svg class="dm-ico" aria-hidden="true"><use id="dashmin-detail-icon" href="#i-clock"/></svg></span>
-                <div class="dashmin-section-heading-text">
-                    <h3 class="dashmin-modal-title" id="dashmin-detail-title">Detail</h3>
-                    <p class="dashmin-section-desc" id="dashmin-detail-info"></p>
-                </div>
-                <button type="button" class="dashmin-icon-btn" id="dashmin-detail-close" aria-label="Tutup"><svg class="dm-ico" aria-hidden="true"><use href="#i-x"/></svg></button>
-            </div>
-            <div class="dashmin-search is-block">
-                <span class="dashmin-search-icon" aria-hidden="true"><svg class="dm-ico" aria-hidden="true"><use href="#i-search"/></svg></span>
-                <input type="text" id="dashmin-detail-search" class="dashmin-search-input" placeholder="Cari..." autocomplete="off">
-                <button type="button" class="dashmin-search-clear" id="dashmin-detail-search-clear" hidden aria-label="Bersihkan pencarian"><svg class="dm-ico" aria-hidden="true"><use href="#i-x"/></svg></button>
-            </div>
-            <div class="dashmin-hist-list" id="dashmin-detail-list" role="list"></div>
-            <div class="dashmin-modal-actions">
-                <button type="button" class="dashmin-action-btn is-approve" id="dashmin-detail-done">Tutup</button>
             </div>
         </div>
     </div>

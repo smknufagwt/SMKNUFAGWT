@@ -877,7 +877,7 @@
                         el.textContent = 'Menunggu persetujuan';
                         el.setAttribute('data-state', 'pending');
                     } else if (status === 'approved') {
-                        el.textContent = 'Disetujui';
+                        el.textContent = el.closest('#chat-room-mine') ? 'Kelasmu' : 'Disetujui';
                         el.setAttribute('data-state', 'approved');
                     } else {
                         el.textContent = 'Ditolak';
@@ -1028,6 +1028,13 @@
         el._home.insertBefore(el, next || null);
     }
 
+    // Setelah naik ke kotak Kelasmu, label hijau "Disetujui" berganti "Kelasmu"
+    function syncMineLabels() {
+        document.querySelectorAll('.chat-room-item-class .chat-room-status[data-state="approved"]').forEach((s) => {
+            s.textContent = s.closest('#chat-room-mine') ? 'Kelasmu' : 'Disetujui';
+        });
+    }
+
     function updateMyRooms() {
         const box = document.getElementById('chat-room-mine'), list = document.getElementById('chat-room-list');
         if (!box || !list || !list.getClientRects().length) return; // daftar belum terlihat: ditunda sampai showRoomList
@@ -1045,7 +1052,7 @@
         box.hidden = !box.querySelector('.chat-room-item');
         if (info) info.hidden = !box.hidden;
         document.querySelectorAll('.chat-room-group:not(.chat-room-mine)').forEach((g) => { g.hidden = !g.querySelector('.chat-room-item'); });
-        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { syncMineLabels(); return; }
         all.forEach((el) => {
             const dy = first.get(el) - el.getBoundingClientRect().top;
             if (!dy) return;
@@ -1061,6 +1068,7 @@
             el.style.transform = '';
             setTimeout(() => { el.style.transition = ''; }, 650);
         });
+        setTimeout(syncMineLabels, 560);
         setTimeout(() => rising.forEach((el) => {
             el.classList.remove('is-rising');
             el.classList.add('is-promoted');
