@@ -15,6 +15,8 @@
     let pendingUnsub = null;
     let allMembers = [];
     let memberSearchQuery = '';
+    let pendingItems = [];
+    let adminItems = [];
 
     const el = {};
 
@@ -30,7 +32,11 @@
          'edit-modal', 'edit-title', 'edit-body', 'edit-input', 'edit-count', 'edit-status',
          'edit-cancel', 'edit-save',
          'hist-btn', 'hist-count', 'hist-modal', 'hist-info', 'hist-search', 'hist-search-clear',
-         'hist-list', 'hist-refresh', 'hist-close', 'hist-done'].forEach((id) => {
+         'hist-list', 'hist-refresh', 'hist-close', 'hist-done',
+         'detail-modal', 'detail-icon', 'detail-title', 'detail-info', 'detail-search', 'detail-search-clear',
+         'detail-list', 'detail-close', 'detail-done',
+         'confirm-modal', 'confirm-title', 'confirm-body', 'confirm-target', 'confirm-input',
+         'confirm-ok', 'confirm-cancel'].forEach((id) => {
             el[id] = document.getElementById('dashmin-' + id);
         });
     }
@@ -81,6 +87,195 @@
         toast._hideTimer = setTimeout(() => toast.classList.remove('is-visible'), 5000);
     }
 
+    // Tombol aksi berbahaya: klik 1 = minta konfirmasi, klik 2 (dalam 4 detik) = eksekusi
+    function twoStep(btn, action) {
+        const idle = btn.textContent;
+        let timer = 0;
+        const disarm = () => {
+            clearTimeout(timer);
+            timer = 0;
+            btn.classList.remove('is-armed');
+            btn.textContent = idle;
+        };
+        btn.addEventListener('click', () => {
+            if (!timer) {
+                btn.classList.add('is-armed');
+                btn.textContent = 'Yakin? Klik lagi';
+                timer = setTimeout(disarm, 4000);
+                return;
+            }
+            disarm();
+            action();
+        });
+        btn.addEventListener('blur', () => { if (timer) disarm(); });
+    }
+
+    // Konfirmasi dengan mengetik ulang email target; resolve true hanya bila cocok persis
+    let confirmResolve = null;
+    let confirmTarget = '';
+
+    function confirmMatches() {
+        return el['confirm-input'].value.trim().toLowerCase() === confirmTarget;
+    }
+
+    function typedConfirm(opts) {
+        return new Promise((resolve) => {
+            if (confirmResolve) confirmResolve(false);
+            confirmResolve = resolve;
+            confirmTarget = String(opts.target).trim().toLowerCase();
+            el['confirm-title'].textContent = opts.title;
+            el['confirm-body'].textContent = opts.body;
+            el['confirm-target'].textContent = opts.target;
+            el['confirm-ok'].textContent = opts.okLabel;
+            el['confirm-input'].value = '';
+            el['confirm-ok'].disabled = true;
+            el['confirm-modal'].hidden = false;
+            el['confirm-input'].focus({ preventScroll: true });
+        });
+    }
+
+    function closeConfirm(result) {
+        el['confirm-modal'].hidden = true;
+        const done = confirmResolve;
+        confirmResolve = null;
+        if (done) done(result);
+    }
+
+    function bindConfirm() {
+        el['confirm-input'].addEventListener('input', () => { el['confirm-ok'].disabled = !confirmMatches(); });
+        el['confirm-input'].addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && confirmMatches()) { e.preventDefault(); closeConfirm(true); }
+        });
+        el['confirm-ok'].addEventListener('click', () => { if (confirmMatches()) closeConfirm(true); });
+        el['confirm-cancel'].addEventListener('click', () => closeConfirm(false));
+        el['confirm-modal'].addEventListener('click', (e) => { if (e.target === el['confirm-modal']) closeConfirm(false); });
+    }
+
+    // Detail kartu ringkasan (pending / member / admin / room)
+    let detailKey = '';
+    let detailQuery = '';
+    let detailReturnFocus = null;
+
+    function fmtDate(v, withTime) {
+        const d = v && typeof v.toDate === 'function' ? v.toDate() : (v ? new Date(v) : null);
+        if (!d || Number.isNaN(d.getTime())) return '';
+        return withTime ? d.toLocaleString('id-ID') : d.toLocaleDateString('id-ID');
+    }
+
+    const DETAIL_VIEWS = {
+        pending: {
+            title: 'Permintaan Pending', icon: 'clock', empty: 'Tidak ada permintaan pending.',
+            rows: () => pendingItems.map((p) => ({
+                label: personLabel(p), sub: (p.user_email || '-') + ' • ' + (ROOM_LABELS[p.room_id] || p.room_id),
+                right: fmtDate(p.requested_at, true),
+            })),
+        },
+        members: {
+            title: 'Member Kelas', icon: 'user', empty: 'Belum ada member kelas.',
+            rows: () => allMembers.map((m) => ({
+                label: personLabel(m), sub: (m.user_email || '-') + ' • ' + (ROOM_LABELS[m.room_id] || m.room_id),
+                right: 'Sejak ' + fmtDate(m.approved_at, false),
+            })),
+        },
+        admins: {
+            title: 'Daftar Admin', icon: 'shield', empty: 'Belum ada admin terdaftar.',
+            rows: () => adminItems.map((a) => {
+                const master = ADMIN_EMAILS.includes((a.email || '').toLowerCase()) || a.is_master;
+                return { label: a.full_name || a.email || 'Admin', sub: a.email || a.id, right: master ? 'Master' : 'Admin' };
+            }),
+        },
+        rooms: {
+            title: 'Daftar Room', icon: 'grid', empty: 'Tidak ada room.',
+            rows: () => {
+                const rooms = [['public', 'Publik'], ['announcement', 'Pengumuman']].concat(Object.entries(ROOM_LABELS));
+                return rooms.map(([key, label]) => {
+                    if (!ROOM_LABELS[key]) return { label: label, sub: 'Ruang umum', right: 'Terbuka' };
+                    const mem = allMembers.filter((m) => m.room_id === key).length;
+                    const pen = pendingItems.filter((p) => p.room_id === key).length;
+                    return { label: label, sub: mem + ' member • ' + pen + ' pending', right: 'Kelas' };
+                });
+            },
+        },
+    };
+
+    function renderDetail() {
+        const view = DETAIL_VIEWS[detailKey];
+        if (!view) return;
+        const q = detailQuery.trim().toLowerCase();
+        const all = view.rows();
+        const shown = !q ? all : all.filter((x) => (x.label + ' ' + x.sub).toLowerCase().includes(q));
+        el['detail-info'].textContent = (q ? shown.length + ' dari ' + all.length : all.length) + ' data';
+        if (!all.length) { el['detail-list'].replaceChildren(emptyNode(view.empty, view.icon)); return; }
+        if (!shown.length) { el['detail-list'].replaceChildren(emptyNode('Tidak ada data yang cocok.', 'search')); return; }
+        const frag = document.createDocumentFragment();
+        shown.forEach((x) => {
+            const row = document.createElement('div');
+            row.className = 'dashmin-row';
+            row.setAttribute('role', 'listitem');
+            row.appendChild(avatarEl(x.label));
+            const info = document.createElement('div');
+            info.className = 'dashmin-row-info';
+            const name = document.createElement('div');
+            name.className = 'dashmin-row-name';
+            name.textContent = x.label;
+            const sub = document.createElement('div');
+            sub.className = 'dashmin-row-sub';
+            sub.textContent = x.sub;
+            info.append(name, sub);
+            row.appendChild(info);
+            if (x.right) {
+                const right = document.createElement('div');
+                right.className = 'dashmin-hist-time';
+                right.textContent = x.right;
+                row.appendChild(right);
+            }
+            frag.appendChild(row);
+        });
+        el['detail-list'].replaceChildren(frag);
+    }
+
+    function openDetail(key) {
+        const view = DETAIL_VIEWS[key];
+        if (!view) return;
+        detailKey = key;
+        detailQuery = '';
+        detailReturnFocus = document.activeElement;
+        el['detail-search'].value = '';
+        el['detail-search-clear'].hidden = true;
+        el['detail-title'].textContent = view.title;
+        el['detail-icon'].setAttribute('href', '#i-' + view.icon);
+        renderDetail();
+        el['detail-modal'].hidden = false;
+        el['detail-modal'].querySelector('.dashmin-modal-card').focus({ preventScroll: true });
+    }
+
+    function closeDetail() {
+        el['detail-modal'].hidden = true;
+        detailKey = '';
+        if (detailReturnFocus && typeof detailReturnFocus.focus === 'function') detailReturnFocus.focus({ preventScroll: true });
+        detailReturnFocus = null;
+    }
+
+    function bindDetail() {
+        document.querySelectorAll('.dashmin-stat[data-stat]').forEach((b) => {
+            b.addEventListener('click', () => openDetail(b.dataset.stat));
+        });
+        el['detail-close'].addEventListener('click', closeDetail);
+        el['detail-done'].addEventListener('click', closeDetail);
+        el['detail-modal'].addEventListener('click', (e) => { if (e.target === el['detail-modal']) closeDetail(); });
+        el['detail-search'].addEventListener('input', (e) => {
+            detailQuery = e.target.value;
+            el['detail-search-clear'].hidden = !detailQuery;
+            renderDetail();
+        });
+        el['detail-search-clear'].addEventListener('click', () => {
+            detailQuery = '';
+            el['detail-search'].value = '';
+            el['detail-search-clear'].hidden = true;
+            renderDetail();
+        });
+    }
+
     function personLabel(req) {
         return (req && (req.user_name || req.user_email)) || (req && req.user_id) || 'Anonim';
     }
@@ -94,6 +289,7 @@
                 .get();
             const data = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
 
+            pendingItems = data;
             if (el['stat-pending']) el['stat-pending'].textContent = String(data.length);
             if (el['pending-title']) el['pending-title'].textContent = 'Permintaan Akses Kelas (' + data.length + ')';
             if (!data.length) {
@@ -253,14 +449,18 @@
             revokeBtn.className = 'dashmin-action-btn is-revoke';
             revokeBtn.type = 'button';
             revokeBtn.textContent = 'Cabut';
-            revokeBtn.addEventListener('click', async () => {
+            twoStep(revokeBtn, async () => {
                 revokeBtn.disabled = true;
                 try {
                     const b = db.batch();
                     b.delete(db.collection('room_members').doc(m.id));
                     b.delete(db.collection('room_access_requests').doc(m.user_id + '_' + m.room_id));
                     await b.commit();
-                } catch (e) { revokeBtn.disabled = false; return; }
+                } catch (e) {
+                    revokeBtn.disabled = false;
+                    showToast('Gagal mencabut: ' + (e.code || e.message));
+                    return;
+                }
                 loadMembers();
             });
             const promoteBtn = document.createElement('button');
@@ -268,7 +468,13 @@
             promoteBtn.type = 'button';
             promoteBtn.textContent = 'Jadikan Admin';
             promoteBtn.addEventListener('click', async () => {
-                if (!window.confirm('Angkat ' + (m.user_email || personName) + ' jadi admin?')) return;
+                const ok = await typedConfirm({
+                    title: 'Jadikan Admin',
+                    body: 'Ketik ulang email berikut untuk mengonfirmasi pengangkatan admin:',
+                    target: m.user_email || personName,
+                    okLabel: 'Jadikan Admin',
+                });
+                if (!ok) return;
                 promoteBtn.disabled = true;
                 try {
                     await db.collection('profiles').doc(m.user_id).update({ is_admin: true });
@@ -443,7 +649,7 @@
         histReturnFocus = document.activeElement;
         el['hist-modal'].hidden = false;
         loadHistory();
-        el['hist-search'].focus({ preventScroll: true });
+        el['hist-modal'].querySelector('.dashmin-modal-card').focus({ preventScroll: true });
     }
 
     function closeHistory() {
@@ -482,6 +688,8 @@
         if (el['hist-count']) el['hist-count'].hidden = true;
         if (el['hist-btn']) el['hist-btn'].hidden = true;
         if (el['hist-modal']) el['hist-modal'].hidden = true;
+        if (el['detail-modal'] && !el['detail-modal'].hidden) closeDetail();
+        if (el['confirm-modal'] && !el['confirm-modal'].hidden) closeConfirm(false);
     }
 
     function showGate(text, showBtn) {
@@ -506,6 +714,7 @@
                 }
             });
 
+            adminItems = adminList;
             if (el['stat-admins']) el['stat-admins'].textContent = String(adminList.length);
             if (el['admins-title']) el['admins-title'].textContent = 'Kelola Admin (' + adminList.length + ')';
 
@@ -547,8 +756,7 @@
                     revokeBtn.className = 'dashmin-action-btn is-revoke';
                     revokeBtn.type = 'button';
                     revokeBtn.textContent = 'Cabut Admin';
-                    revokeBtn.addEventListener('click', async () => {
-                        if (!window.confirm('Cabut status admin dari ' + (adm.email || label) + '?')) return;
+                    twoStep(revokeBtn, async () => {
                         revokeBtn.disabled = true;
                         try {
                             await db.collection('profiles').doc(adm.id).update({ is_admin: false });
@@ -1005,7 +1213,9 @@
         el.modal.addEventListener('click', (e) => { if (e.target === el.modal) closeModal(); });
         document.addEventListener('keydown', (e) => {
             if (e.key !== 'Escape') return;
-            if (!el['hist-modal'].hidden) closeHistory();
+            if (!el['confirm-modal'].hidden) closeConfirm(false);
+            else if (!el['detail-modal'].hidden) closeDetail();
+            else if (!el['hist-modal'].hidden) closeHistory();
             else if (!el['edit-modal'].hidden) closeEditModal();
             else if (!el.modal.hidden) closeModal();
         });
@@ -1066,6 +1276,8 @@
         bindAdminForm();
         bindChatMod();
         bindHistory();
+        bindDetail();
+        bindConfirm();
 
         if (typeof firebase === 'undefined' || !firebase.firestore || !firebase.auth) {
             showGate('Layanan belum siap, muat ulang halaman.', false);
