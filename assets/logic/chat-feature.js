@@ -13,12 +13,13 @@
     const total = () => files.reduce((a, f) => a + f.size, 0);
 
     function read() {
+        const g = (id) => { const el = $(id); return el ? el.value.trim() : ''; };
         return {
-            type: $('chat-feature-type').value, area: $('chat-feature-area').value,
-            title: $('chat-feature-name').value.trim(), detail: $('chat-feature-detail').value.trim(),
-            steps: $('chat-feature-steps').value.trim(), benefit: $('chat-feature-benefit').value.trim(),
-            priority: $('chat-feature-priority').value, link: $('chat-feature-link').value.trim(),
-            nick: $('chat-feature-nick').value.trim(), note: $('chat-feature-note').value.trim(),
+            type: g('chat-feature-type'), area: g('chat-feature-area'),
+            title: g('chat-feature-name'), detail: g('chat-feature-detail'),
+            steps: g('chat-feature-steps'), benefit: g('chat-feature-benefit'),
+            priority: g('chat-feature-priority'), link: g('chat-feature-link'),
+            nick: g('chat-feature-nick'), note: g('chat-feature-note'),
         };
     }
 
@@ -33,7 +34,9 @@
     function build(d, md, mode) {
         const h = (t) => (md ? '## ' + t : t.toUpperCase());
         const b = (t) => (md ? '**' + t + '**' : t);
-        let out = b('Jenis') + ': ' + d.type + '\n' + b('Bagian') + ': ' + d.area + '\n' + b('Tingkat penting') + ': ' + d.priority + '\n';
+        let out = b('Jenis') + ': ' + d.type + '\n';
+        if (d.area) out += b('Bagian') + ': ' + d.area + '\n';
+        if (d.priority) out += b('Tingkat penting') + ': ' + d.priority + '\n';
         if (d.nick) out += b('Pengaju') + ': ' + d.nick + '\n';
         if (d.link) out += b('Referensi') + ': ' + d.link + '\n';
         out += '\n' + h('Cerita') + '\n' + d.detail + '\n\n';
