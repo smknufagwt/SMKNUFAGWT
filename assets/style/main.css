@@ -144,6 +144,10 @@
         }
         .school-info-card p { margin: 4px 0; }
         .school-info-card strong { color: var(--premium-gold); }
+        #home-content { text-align: center; }
+        #home-content h2 { letter-spacing: 3px; }
+        #home-content p { max-width: 62ch; margin-left: auto; margin-right: auto; text-wrap: pretty; }
+        #home-content .school-info-card { max-width: 560px; margin-left: auto; margin-right: auto; }
 
         .marquee-container {
             border-top: 2px solid var(--neon); border-bottom: 2px solid var(--neon);
