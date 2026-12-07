@@ -1304,3 +1304,40 @@ html[data-chat-theme="light"] .chat-nav-title { text-shadow: none; }
 
 /* Penanda "diedit" / "diedit oleh admin" di pesan room: kecil & samar */
 .chat-thread-msg-time .chat-edited-tag { font-size: 0.75em; font-style: italic; opacity: 0.55; }
+
+/* ═══ Rapikan daftar ruang: permukaan datar, ikon seragam, satu keluarga huruf ═══
+   Menimpa lapisan sebelumnya (tepi foil, gradasi, glow) tanpa mengubah markup/JS. */
+#chat-view .chat-room-item,
+#chat-view .chat-room-item[data-room="public"],
+#chat-view .chat-room-item[data-room="announcement"],
+#chat-view .chat-room-item[data-room="public"]:hover,
+#chat-view .chat-room-item[data-room="announcement"]:hover {
+    gap: 12px; padding: 12px 14px; border: 1px solid var(--chat-nav-border); border-radius: 10px;
+    background: rgba(var(--chat-gold-rgb), 0.06);
+}
+#chat-view .chat-room-item::before { content: none; }
+#chat-view .chat-room-item:hover,
+#chat-view .chat-room-item:focus-visible,
+#chat-view .chat-room-item[data-room="public"]:hover,
+#chat-view .chat-room-item[data-room="announcement"]:hover {
+    border-color: var(--chat-gold); background: rgba(var(--chat-gold-rgb), 0.12);
+}
+#chat-view .chat-info-link { border-style: dashed; }
+#chat-view .chat-room-icon {
+    display: inline-flex; align-items: center; justify-content: center; flex: 0 0 32px;
+    width: 32px; height: 32px; border-radius: 8px; filter: none;
+    background: rgba(var(--chat-gold-rgb), 0.14); color: var(--chat-gold-bright); font-size: 0.9rem;
+}
+#chat-view .chat-room-name { font-size: 0.95rem; }
+#chat-view .chat-room-sub, #chat-view .chat-room-status {
+    font-family: var(--chat-font-ui); font-size: 0.78rem; font-weight: 500; letter-spacing: 0;
+}
+#chat-view .chat-room-hint { font-size: 0.8rem; font-weight: 600; margin: 20px 0 8px; }
+#chat-view .chat-room-group:not(.chat-room-mine) { padding: 0; border: 0; margin-bottom: 16px; }
+#chat-view .chat-room-group-label {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+    font-family: var(--chat-font-ui); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; color: var(--chat-gold-bright);
+}
+#chat-view .chat-room-group-label i, #chat-view .chat-poll-tag i, #chat-view .chat-footer-link i { margin-right: 6px; }
+#chat-view .chat-room-group-label i { margin-right: 0; }
+#chat-view .chat-nav-title, #chat-view .chat-beta-badge { text-shadow: none; }
