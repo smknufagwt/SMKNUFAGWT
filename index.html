@@ -905,7 +905,7 @@
             // Kelompokkan entri presence berdasarkan IP, supaya 1 IP dengan banyak
             
             _groupByIp(data) {
-                const byIp = {};
+                const byIp = Object.create(null);
                 Object.keys(data).forEach(id => {
                     const d = data[id];
                     if (!d) return;
