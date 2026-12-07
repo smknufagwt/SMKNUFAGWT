@@ -1017,20 +1017,71 @@
     margin-left: 2px;
 }
 
+/* ── Bumi 3D di header chat: bola dengan peta benua yang bergulir mulus (GPU transform).
+   Putaran ke timur (permukaan depan bergerak ke kanan), 1 putaran = --earth-spin. Ukuran = 1em, sama seperti ikon lama. ── */
 .bumi-muter-3d {
-  display: inline-block !important;
-  transform-style: preserve-3d;
-  animation: spin3d 4s linear infinite;
+    --earth-spin: 10s;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    margin: -8px;
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.earth-sphere {
+    position: relative;
+    display: block;
+    width: 1em;
+    height: 1em;
+    border-radius: 50%;
+    overflow: hidden;
+    isolation: isolate;
+    background: radial-gradient(circle at 35% 30%, #62c4ff 0%, #1d76d4 45%, #07306f 100%);
+    box-shadow: 0 0 0.45em rgba(90, 180, 255, 0.55);
+    transform: translateZ(0);
+    transition: box-shadow 0.25s ease, transform 0.15s ease, filter 0.25s ease;
+}
+.earth-map {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4em;
+    height: 1em;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 360'%3E%3Cpath fill='%2362d672' d='M241 340l-1 2l-11 -1zM42 339l-9 -2l5 0zM270 336l3 4l-21 1l11 -5zM162 324l6 1l-7 0l-6 -1zM223 322l-1 2l-4 1l-8 -1l2 -1l4 -1l1 -3l2 -1zM243 308l-7 2l0 2l-7 4l7 5l2 6l-19 6l-13 0l7 3l-9 1l0 1l40 8l16 -3l14 1l29 -3l-2 -2l-12 0l0 -3l36 -6l4 -1l-2 -1l2 -2l17 -4l14 1l15 -3l7 2l5 -2l27 1l14 -4l9 3l32 -8l14 4l15 0l1 2l-3 3l2 0l-2 3l4 1l8 -5l28 -8l3 2l20 0l7 -3l6 3l15 -2l8 2l31 -1l4 -1l0 -1l5 3l16 0l7 3l43 6l1 1l-3 3l-7 2l-5 3l2 4l5 2l-10 0l-4 4l19 6l21 1l0 11l-720 0l0 -11l2 -1l18 0l24 3l30 -1l-21 -3l1 -3l-8 -2l13 1l8 -2l-18 -3l-5 -2l-1 -2l14 1l11 -2l0 -2l2 -1l62 -3l3 2l24 2l1 -1l-5 -2l-2 -3l14 2l15 -2l28 3l15 -3l-2 -6l2 -4l9 -6l10 -2zM224 288l6 1l-6 2l-9 -2l-4 -3l7 2l3 -3zM651 262l6 0l-2 4l-3 1l-3 -5zM706 262l2 1l-2 5l-3 0l-4 5l-6 -1zM709 252l5 4l3 -1l-7 8l0 -3l-2 -1l1 -4l-4 -6zM460 207l1 4l-2 0l-5 19l-6 0l-1 -7l2 -3l0 -8l6 -3l3 -5zM647 208l4 2l2 8l5 3l8 11l0 11l-7 13l-6 2l-3 -2l-3 2l-6 -2l-5 -5l0 -2l-2 2l2 -5l-4 4l-3 -5l-6 -2l-30 7l-3 -2l2 -4l-3 -6l-2 -6l1 1l-1 -4l1 -5l0 1l5 -4l9 -2l9 -11l3 0l5 2l2 -5l4 -1l0 -2l8 2l-2 6l9 5l3 -5l1 -8zM577 194l5 -1l9 4l-10 -1l-10 -2l1 -2zM664 191l-4 2l-3 -2l3 0l4 -3zM628 182l3 5l6 -4l12 5l6 4l-1 3l3 3l5 3l-6 -1l-7 -5l-4 4l-10 -2l2 -2l-1 -4l-9 -4l-1 1l-2 -2l3 -2l-6 -2l4 -1zM610 177l-3 3l-7 0l2 3l5 -2l-4 3l3 7l-3 -2l-1 -4l-1 6l-2 0l-1 -5l2 -7zM572 192l-7 -4l-14 -18l4 0l13 10l-1 1l5 5zM596 176l2 2l-2 0l-4 10l-2 0l-10 -2l-2 -7l1 -3l3 0l12 -10l4 3l-3 5zM613 163l-2 6l-4 -5l-1 1l-2 1l1 -2l6 -2l0 -2zM522 168l-2 -2l0 -6l4 5zM603 143l1 0l1 3l-2 5l5 1l0 3l-1 -1l-6 -2l-1 -2zM215 140l7 1l1 3l-4 -1l-2 2l-6 -2l4 0l-2 -2zM201 134l11 5l-8 1l2 -1l-3 -2l-9 -2l-4 1l5 -2zM602 134l-1 2l-1 -2l1 -3l3 -1zM642 106l-1 4l-9 3l-2 -2l-8 1l2 2l-3 4l-2 -5l6 -4l6 0l2 -4l2 1l4 -2l2 -6l2 -1l1 3zM648 92l3 -1l0 2l-5 3l-3 -1l-1 2l-2 0l0 -2l3 -2l1 -4zM113 83l-10 -4l5 0zM248 79l-2 1l8 3l0 4l-2 -3l-3 2l-8 -1l4 -6l3 -2zM647 79l2 3l-3 -1l-1 3l2 4l-2 -1l-1 1l0 -6l0 -10zM346 75l-6 1l2 -2l-1 -2l2 -1l6 0zM354 63l-2 2l4 0l-2 3l9 7l0 2l-13 3l3 -3l-4 -1l3 -1l-1 -2l3 -1l-4 -4l-1 1l-1 -3l2 -3zM190 49l10 4l-2 0l-12 0zM331 47l2 3l-10 3l-11 -3l4 0l-5 -1l2 -2zM10 47l6 -1l4 2l-5 1l-1 2l-6 -1l-5 -2l-3 2l0 -8zM179 41l0 2l3 -2l3 5l4 -6l6 1l2 1l-1 2l1 1l-4 2l-5 0l-3 3l-11 6l-3 6l3 0l1 4l20 4l1 3l4 5l3 -3l-3 -4l7 -4l-4 -5l2 -2l-1 -5l8 0l9 3l0 4l4 2l6 -5l6 7l-1 1l9 4l4 5l-9 4l-13 0l-9 6l12 -4l2 1l-2 1l1 4l6 0l2 -2l1 2l-11 5l-1 -2l3 -2l-5 1l-7 4l1 3l-7 1l3 0l-4 0l-2 4l-1 -1l1 2l-2 3l-1 -4l-1 2l3 5l-12 8l2 13l-2 -2l-5 -8l-10 -1l-2 3l-8 -1l-5 2l-3 12l3 6l4 3l5 -1l2 -2l1 -3l7 -1l-4 11l11 1l-1 9l5 4l4 -1l5 2l4 -5l6 -3l1 7l0 -4l3 -2l4 3l12 0l-1 1l11 8l6 0l5 4l3 5l-1 3l4 0l0 2l1 -1l6 2l1 2l9 1l9 4l2 5l-8 11l-5 18l-13 6l-3 7l-10 12l-4 1l-5 -2l3 6l-4 3l-7 1l1 3l-6 1l0 2l2 0l-3 6l-4 1l0 2l4 1l-7 7l2 4l-7 3l-8 -5l0 -6l3 -3l-3 -1l2 -5l3 1l1 -4l-4 1l2 -12l4 -9l3 -25l-3 -5l-9 -6l-8 -15l-2 -2l-1 -3l3 -4l-2 -1l0 -2l8 -10l-2 -9l-3 -1l-3 4l-9 -6l-4 -7l-32 -10l-4 -3l-1 -6l-16 -17l-2 -1l1 4l10 13l-1 1l-4 -3l-1 -3l-5 -3l2 -2l-7 -9l-6 -3l-8 -12l1 -10l-1 -5l4 2l-1 -4l-9 -4l-1 -3l-12 -11l-26 -6l-9 4l2 -5l-16 11l-13 3l15 -6l1 -3l-10 1l0 -2l-8 -4l3 -3l7 -2l-1 -1l1 -1l-8 1l-6 -2l7 -2l6 1l-11 -5l21 -6l40 5l17 -3l38 6l2 -1l-2 -1l2 0l4 -1l9 3l8 -2l3 1l0 1l4 -3l-5 -2l3 -4l4 1l3 3l-2 1zM132 34l8 0l4 3l-1 -3l6 1l2 3l7 3l-3 0l0 1l-9 0l-18 0l-3 -2l10 -1l-11 0l4 -2l-7 0l3 -2zM207 34l-7 0l-2 -1l1 -1zM187 34l1 1l7 -3l4 4l5 -1l12 2l8 3l2 2l-4 1l14 3l-4 4l-8 -3l7 6l-1 2l-8 -2l6 3l-18 -5l-7 0l9 -2l2 -4l-12 -5l-19 -1l-2 -1l2 0l-3 0l0 -2l3 -3l5 -1zM159 32l7 1l-2 1l3 1l0 2l-4 0l-8 -2l4 0l-2 -2zM174 34l-5 2l0 -4l10 0zM119 37l-5 1l-6 -2l4 -3l-2 -2l7 0l12 2zM650 29l-12 2l-4 -2l4 -1zM163 27l2 0l-1 3l-6 -1l-3 0l0 -2zM144 28l4 0l-1 2l-14 1l3 -1l-11 0l4 -3l13 2l-3 -2zM475 39l-8 -1l-4 -2l13 -7l22 -2l-21 4l-6 4zM171 26l11 3l16 0l2 1l-25 0l-3 -3l-6 -1zM128 25l-2 2l-9 1l-3 0l4 -2zM574 26l14 2l-9 4l27 2l1 -1l7 0l9 5l2 -2l15 1l-2 -2l3 -1l18 2l7 2l12 0l4 3l14 0l3 2l3 -1l-1 -2l16 1l3 1l0 8l-5 1l4 4l-12 2l-6 3l-3 -1l-11 1l-3 4l2 1l-2 5l-10 8l-3 -9l1 -3l15 -8l2 -3l-9 4l-1 -3l-6 1l-5 3l2 2l-26 0l-14 9l10 1l3 4l-7 11l-6 6l-5 0l-10 7l4 6l-1 4l-5 1l-1 -4l2 -1l-5 -2l2 -3l-9 1l2 -3l-1 -1l-7 4l-1 1l3 2l7 0l-7 5l6 7l-1 7l-11 10l-10 3l-1 2l-4 -2l-5 3l7 13l-1 4l-8 6l0 -3l-10 -7l-2 9l8 7l2 8l-5 -3l-3 -7l-3 -3l1 -7l-4 -11l-6 2l1 -4l-6 -10l-9 3l-1 3l-12 8l-1 11l-5 5l-8 -16l-2 -11l-4 1l-8 -9l-18 0l-2 -3l-4 1l-6 -3l-3 -4l-4 0l6 10l1 -2l1 4l4 0l5 -5l1 5l6 3l-5 7l-4 4l-24 9l-2 -9l-16 -22l1 -3l-2 4l-3 -5l9 16l1 7l12 12l-2 2l4 2l13 -3l-1 6l-8 12l-12 11l-4 7l5 17l-3 4l-9 7l1 8l-6 3l-1 7l-8 8l-16 4l-3 -2l-1 -5l-6 -9l-2 -11l-5 -10l4 -12l-3 -11l-6 -8l1 -9l-2 -3l-5 1l-3 -4l-13 4l-14 -1l-15 -14l-2 -5l3 -7l-2 -8l5 -9l10 -7l0 -5l7 -7l8 2l7 -3l16 -2l3 1l-1 6l17 7l5 -5l15 4l10 0l4 -11l-17 0l-3 -6l15 -5l10 2l6 -2l-10 -6l5 -5l-8 2l3 3l-5 1l-3 -2l2 -1l-6 -1l-6 8l3 3l-13 1l3 6l-2 -1l-1 3l-6 -8l0 -2l-13 -8l-1 0l0 3l12 8l-3 -1l-2 5l-1 -4l-13 -9l-5 3l-7 0l0 2l-4 2l-2 5l-4 4l-7 1l-2 -2l-5 0l-1 -12l16 -2l1 -4l-7 -5l6 0l-1 -3l7 0l6 -6l7 -1l1 -7l4 -1l1 2l-3 2l3 3l17 -1l4 -1l0 -5l5 1l1 -3l-2 -1l11 -2l-12 0l-3 -1l0 -5l8 -4l-7 -1l-8 6l-2 2l4 3l-4 3l-2 5l-6 1l-5 -8l-4 2l-6 0l-1 -7l11 -5l9 -7l19 -6l7 0l7 1l-3 1l2 1l19 3l1 2l-2 1l-14 0l4 1l0 3l4 1l0 -2l5 1l2 -1l-1 -1l4 -2l4 1l1 -2l-2 -3l6 0l1 2l-3 1l2 1l14 -5l2 0l-2 2l13 -1l2 -1l-1 -2l16 4l1 -1l-4 -2l-1 -3l5 -4l7 0l-1 3l3 6l-4 4l2 1l5 -4l0 -2l-3 -1l2 -2l-3 -2l4 -1l-1 -2l4 4l-1 -2l3 -1l8 1l-2 -3l13 -1l-2 -1l2 -1l28 -3l7 -2zM570 23l-11 1l5 -3zM397 21l6 1l-5 1l-4 3l-6 -1l1 0l-8 -4zM411 19l4 1l-3 1l-12 -1l-5 -1zM560 22l-10 0l-8 -3l10 -2l8 3zM186 21l2 0l-10 3l-10 -3l-1 -1l4 -2l4 -1zM223 14l13 1l-11 2l4 0l-11 3l-12 1l3 2l-9 3l4 0l-23 1l3 -1l-1 -2l7 1l-6 -2l6 -2l-4 -2l10 0l-11 0l-8 -3zM306 13l12 2l-21 1l39 1l-16 3l5 0l-4 2l2 4l-6 1l3 1l1 2l-2 0l2 1l-8 2l2 3l-5 -1l6 4l-7 -2l1 1l-3 2l8 0l-35 9l-6 6l-1 5l-3 0l-7 -2l-6 -5l-5 -7l6 -6l-7 1l0 -3l6 1l-9 -2l3 -2l-6 -4l-8 -3l-14 0l-6 -2l9 -1l-12 -2l15 -2l-5 -1l15 -4l32 1l-5 -2l7 -1z'/%3E%3C/svg%3E") 0 0 / 2em 1em repeat-x;
+    will-change: transform;
+    animation: earth-rotate var(--earth-spin) linear infinite;
+}
+.earth-sphere::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 36%),
+        radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) 50%, rgba(0, 12, 45, 0.66) 100%);
+    box-shadow: inset -0.12em -0.14em 0.26em rgba(0, 0, 25, 0.55), inset 0.05em 0.06em 0.12em rgba(255, 255, 255, 0.28);
+    pointer-events: none;
+}
+.bumi-muter-3d:hover .earth-sphere { filter: brightness(1.18); }
+.bumi-muter-3d:active .earth-sphere { transform: translateZ(0) scale(0.9); }
+.bumi-muter-3d[aria-pressed="true"] .earth-sphere { box-shadow: 0 0 0 1px var(--neon), 0 0 0.65em var(--neon); }
+#chat-panel:not(.open) .earth-map { animation-play-state: paused; }
+.lite-mode .earth-map { animation: none; }
+
+@keyframes earth-rotate {
+    from { transform: translate3d(-2em, 0, 0); }
+    to   { transform: translate3d(0, 0, 0); }
 }
 
-@keyframes spin3d {
-  0% {
-    transform: rotateY(0deg);
-  }
-  100% {
-    transform: rotateY(360deg);
-  }
-}
+/* Toolbar chat (format teks, pengaturan, perlebar panel): tersembunyi default, dibuka lewat klik bumi */
+#chat-panel:not(.tools-on) #chat-format-bar,
+#chat-panel:not(.tools-on) #media-settings-panel { display: none !important; }
+
 
 
     .property-credit {
@@ -1127,7 +1178,7 @@ footer .author-link:hover::after { left: 140%; }
 
 /* ── Reduced motion: animasi loop yang belum tercakup blok di atas ── */
 @media (prefers-reduced-motion: reduce) {
-    .scan-beam, .lock-icon, .bumi-muter-3d, #hologram-upload-btn,
+    .scan-beam, .lock-icon, .earth-map, #hologram-upload-btn,
     #hologram-upload-btn i, .upload-panel, .dot-online, .typing-cursor::after,
     #chat-headline-text, #chat-marquee-track, .marquee-content { animation: none !important; }
     .slide { animation-duration: 0.01ms; }

@@ -104,8 +104,7 @@
     <div id="chat-panel">
         <div id="chat-panel-head">
 
-<span class="bumi-muter-3d">
-    <i class="fa-solid fa-earth"></i></span>
+<button type="button" id="earth-toggle" class="bumi-muter-3d" aria-pressed="false" aria-controls="chat-format-bar" aria-label="Tampilkan toolbar chat" title="Tampilkan toolbar chat"><span class="earth-sphere" aria-hidden="true"><span class="earth-map"></span></span></button>
             <span>GLOBAL LIVE CHAT ANONIM </span>
             <div id="chat-head-right">
                 <button type="button" id="chat-notif-toggle" class="chat-icon-btn" onclick="GlobalChat.toggleNotif()" title="Toggle Notifikasi"><i class="fa-solid fa-bell-slash"></i></button>
@@ -336,6 +335,7 @@
         <script src="assets/logic/footer-fx.js" defer></script>
     <script defer src="assets/logic/voice-note.js"></script>
         <script src="assets/logic/online-blink.js" defer></script>
+        <script src="assets/logic/earth-func.js" defer></script>
    <script>/* chat.js — Firebase config, IpMask, WordFilter, PrivacyBoard, MediaPrefs, ChatFormat, GlobalChat */
         const FIREBASE_CONFIG = {
             apiKey: "%%FIREBASE_API_KEY%%",
