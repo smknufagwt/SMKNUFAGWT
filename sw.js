@@ -355,21 +355,32 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   // Hanya intercept GET, skip request ke Firestore/Firebase agar tidak di-cache
   if (event.request.method !== 'GET') return;
-  const url = event.request.url;
-  if (url.includes('firestore.googleapis.com') || url.includes('firebase')) return;
+
+  const reqUrl = new URL(event.request.url);
+  const hostname = reqUrl.hostname;
+  const pathname = reqUrl.pathname;
+
+  if (hostname === 'firestore.googleapis.com' || hostname.includes('firebase')) return;
 
   // Thumbnail YouTube & Drive: cache-first khusus (lihat CacheModule.fetchThumbCacheFirst).
   // Path /thumbnail Drive sengaja dicek DULUAN sebelum EXCLUDE_EMBED_HOSTS di bawah — host-nya
   // "drive.google.com" sama kayak iframe live /file/.../preview yang justru mau di-exclude,
   // jadi urutan & kekhususan path ini yang bikin keduanya kebedain dgn benar.
-  if (url.includes('i.ytimg.com') || url.includes('drive.google.com/thumbnail')) {
+  if (
+    hostname === 'i.ytimg.com' ||
+    (hostname === 'drive.google.com' && pathname.startsWith('/thumbnail'))
+  ) {
     event.respondWith(CacheModule.fetchThumbCacheFirst(event));
     return;
   }
 
   // Embed pihak ketiga (iframe live YouTube/Spotify/Drive/Maps) — jangan diintercept,
   // biarin browser handle native (lihat CONFIG.EXCLUDE_EMBED_HOSTS).
-  if (CONFIG.EXCLUDE_EMBED_HOSTS.some(host => url.includes(host))) return;
+  if (
+    CONFIG.EXCLUDE_EMBED_HOSTS.some(
+      host => hostname === host || hostname.endsWith('.' + host)
+    )
+  ) return;
 
   event.respondWith(CacheModule.fetchWithFallback(event));
 });
