@@ -3,14 +3,14 @@
    yang mereferensi --premium-gold biar satu sumber warna, no bentrok. */
 
 :root {
-    --chat-gold: var(--premium-gold, #d9c089);
-    --chat-gold-bright: #f2d98a;
-    --chat-gold-dim: #a89466;
+    --chat-gold: #e8d298;
+    --chat-gold-bright: #ffeaa6;
+    --chat-gold-dim: #cdb784;
     --chat-gold-glow: rgba(var(--chat-gold-rgb), 0.55);
     --chat-nav-bg: rgba(18, 16, 10, 0.92);
     --chat-nav-border: rgba(var(--chat-gold-rgb), 0.35);
     --chat-nav-height: 56px;
-    --chat-gold-rgb: 217, 192, 137;
+    --chat-gold-rgb: 232, 210, 152;
 }
 
 /* Safety net: elemen apa pun dengan display:flex/block/grid eksplisit di
@@ -785,20 +785,20 @@
     --chat-toast-bg: #1a1206;
     --chat-scale: 1;
 }
-html[data-chat-theme="dark"] { color-scheme: dark; }
+html[data-chat-theme="dark"] { color-scheme: dark; --premium-gold: #e8d298; }
 html[data-chat-theme="light"] {
     color-scheme: light;
-    --chat-gold-rgb: 107, 78, 10;
-    --chat-gold: #6b4e0a;
-    --chat-gold-bright: #3f2f04;
-    --chat-gold-dim: #6a5828;
+    --chat-gold-rgb: 90, 64, 0;
+    --chat-gold: #5a4000;
+    --chat-gold-bright: #2e2200;
+    --chat-gold-dim: #594719;
     --chat-nav-bg: rgba(251, 247, 238, 0.94);
     --chat-bg: #fbf7ee;
     --chat-ok: #1d6b2f;
     --chat-danger: #a8211a;
     --chat-online: #1f9d4d;
     --chat-toast-bg: #fff8e6;
-    --premium-gold: #6b4e0a;
+    --premium-gold: #5a4000;
     --glitch-blue: #0a7f94;
 }
 html[data-chat-theme] { background: var(--chat-bg); }
@@ -1010,8 +1010,8 @@ html.chat-lock, html.chat-lock body { overflow: hidden; overscroll-behavior: non
 html[data-chat-theme="light"] {
     --chat-text: #2a2310;
     --chat-field: #ffffff;
-    --chat-foil-a: #8a6512;
-    --chat-foil-b: #5e4306;
+    --chat-foil-a: #6f4f0a;
+    --chat-foil-b: #4a3304;
     --chat-on-foil: #fff8e6;
 }
 
