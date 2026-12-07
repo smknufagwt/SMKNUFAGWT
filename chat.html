@@ -248,7 +248,7 @@
             <details open>
                 <summary>ℹ️ Informasi: apa itu chat ini?</summary>
                 <div class="chat-info-body">
-                    <p>Chat NUFABASE adalah tempat ngobrol online milik warga sekolah SMK Nurul Falah. Fitur ini masih <b>Beta</b> (tahap uji coba), jadi kadang masih ada kekurangan. Kalau menemukan masalah, kabari <a href="mailto:smknufagwt@gmail.com">admin.</a></p>
+                    <p>Chat NUFABASE adalah tempat ngobrol online milik warga sekolah SMK Nurul falah. Fitur ini masih <b>Beta</b> (tahap uji coba), jadi kadang masih ada kekurangan. Kalau menemukan masalah, kabari <a href="mailto:smknufagwt@gmail.com">admin.</a></p>
                     <h4>Ada 8 ruang obrolan</h4>
                     <ul>
                         <li>💬 <b>Umum</b>: semua yang sudah masuk boleh membaca dan menulis.</li>
@@ -402,36 +402,92 @@
             <div class="chat-feature-card">
                 <button class="chat-feature-close" id="chat-feature-close" type="button" aria-label="Tutup">&#10005;</button>
                 <h3 id="chat-feature-title">💡 Usul fitur atau laporkan masalah</h3>
-                <p class="chat-feature-lead">Tulis ide atau masalahmu, lalu pilih cara kirim. Kolom bertanda <b class="chat-feature-req">*</b> wajib diisi.</p>
+                <p class="chat-feature-lead">Punya ide, atau menemukan sesuatu yang rusak? Isi formulir singkat ini. Kolom bertanda <b class="chat-feature-req">*</b> wajib diisi, sisanya boleh dilewati.</p>
+                <details class="chat-feature-fold chat-feature-how">
+                    <summary><span>❓ Bagaimana cara kerjanya?</span><i class="fa-solid fa-chevron-down chat-feature-chev" aria-hidden="true"></i></summary>
+                    <ol class="chat-feature-flow">
+                        <li>Isi formulir di bawah ini.</li>
+                        <li>Pilih cara kirim: <b>GitHub</b> (terlihat publik, bisa kamu pantau) atau <b>Email</b> (pribadi).</li>
+                        <li>Admin membaca, lalu menentukan apakah dan kapan dikerjakan.</li>
+                        <li>Kalau dikerjakan, hasilnya dicatat di Jurnal (<a href="/blog">/blog</a>).</li>
+                    </ol>
+                </details>
                 <div class="chat-feature-form">
-                    <label>Jenis
-                        <select id="chat-feature-type">
-                            <option>Fitur baru</option>
-                            <option>Ada yang rusak / error</option>
-                            <option>Saran atau pertanyaan</option>
-                        </select>
-                    </label>
-                    <label>Judul singkat <b class="chat-feature-req">*</b>
-                        <input type="text" id="chat-feature-name" maxlength="80" placeholder="Contoh: Balas pesan dengan mengutip" autocomplete="off">
-                    </label>
-                    <label>Ceritakan <b class="chat-feature-req">*</b>
-                        <textarea id="chat-feature-detail" rows="4" maxlength="1500" placeholder="Apa yang kamu inginkan, atau apa yang kurang pas sekarang?"></textarea>
-                        <span class="chat-feature-count" id="chat-feature-count">0 / 1500</span>
-                    </label>
+                    <section class="chat-feature-sec">
+                        <h4 class="chat-feature-sec-title"><span class="chat-feature-step">1</span> Isi yang utama</h4>
+                        <div class="chat-feature-row">
+                            <label>Apa yang ingin kamu sampaikan?
+                                <select id="chat-feature-type">
+                                    <option>Fitur baru</option>
+                                    <option>Ada yang rusak / error</option>
+                                    <option>Tampilan atau desain</option>
+                                    <option>Terasa lambat atau berat</option>
+                                    <option>Keamanan dan privasi</option>
+                                    <option>Saran atau pertanyaan</option>
+                                    <option>Lainnya</option>
+                                </select>
+                            </label>
+                            <label>Di bagian mana?
+                                <select id="chat-feature-area">
+                                    <option>Semua bagian</option>
+                                    <option>Ruang Umum</option>
+                                    <option>Ruang Pengumuman</option>
+                                    <option>Ruang kelas</option>
+                                    <option>Halaman beranda</option>
+                                    <option>Blog / Jurnal</option>
+                                    <option>Masuk akun</option>
+                                </select>
+                            </label>
+                        </div>
+                        <label>Judul singkat <b class="chat-feature-req">*</b>
+                            <span class="chat-feature-hint">Ringkas dalam satu kalimat pendek.</span>
+                            <input type="text" id="chat-feature-name" maxlength="80" placeholder="Contoh: Balas pesan dengan mengutip" autocomplete="off">
+                        </label>
+                        <label>Ceritakan idenya atau masalahnya <b class="chat-feature-req">*</b>
+                            <span class="chat-feature-hint">Tulis bebas dengan bahasamu sendiri. Apa yang kamu inginkan, atau apa yang kurang pas sekarang?</span>
+                            <textarea id="chat-feature-detail" rows="5" maxlength="1500" placeholder="Contoh: Saya ingin bisa membalas pesan teman, supaya jelas saya menjawab yang mana."></textarea>
+                            <span class="chat-feature-count" id="chat-feature-count">0 / 1500</span>
+                        </label>
+                    </section>
 
                     <details class="chat-feature-fold">
-                        <summary><span>➕ Nama &amp; lampiran <small>(opsional)</small></span><i class="fa-solid fa-chevron-down chat-feature-chev" aria-hidden="true"></i></summary>
+                        <summary><span>➕ Detail tambahan <small>(opsional)</small></span><i class="fa-solid fa-chevron-down chat-feature-chev" aria-hidden="true"></i></summary>
+                        <div class="chat-feature-fold-body">
+                            <label>Kalau ini masalah: apa yang kamu lakukan sampai muncul?
+                                <textarea id="chat-feature-steps" rows="3" maxlength="600" placeholder="Contoh: 1. Buka ruang Pemasaran 1  2. Kirim foto  3. Foto tidak muncul"></textarea>
+                            </label>
+                            <label>Manfaatnya buat siapa?
+                                <textarea id="chat-feature-benefit" rows="2" maxlength="300" placeholder="Contoh: Semua siswa kelas 1, supaya tidak salah paham saat membalas"></textarea>
+                            </label>
+                            <div class="chat-feature-row">
+                                <label>Tautan contoh atau referensi
+                                    <input type="url" id="chat-feature-link" maxlength="300" placeholder="https://..." autocomplete="off">
+                                </label>
+                                <label>Seberapa penting?
+                                    <select id="chat-feature-priority">
+                                        <option>Biasa saja</option>
+                                        <option>Cukup penting</option>
+                                        <option>Mendesak, mengganggu pemakaian</option>
+                                    </select>
+                                </label>
+                            </div>
+                        </div>
+                    </details>
+
+                    <details class="chat-feature-fold">
+                        <summary><span>👤 Nama, catatan pribadi &amp; lampiran <small>(opsional)</small></span><i class="fa-solid fa-chevron-down chat-feature-chev" aria-hidden="true"></i></summary>
                         <div class="chat-feature-fold-body">
                             <label>Nama panggilan
+                                <span class="chat-feature-hint">Supaya admin tahu siapa yang mengusulkan. Ikut tampil di GitHub kalau kamu memilih jalur itu.</span>
                                 <input type="text" id="chat-feature-nick" maxlength="40" placeholder="Contoh: Dewi, kelas Pemasaran 1" autocomplete="off">
                             </label>
                             <label>🔒 Catatan pribadi untuk admin
-                                <span class="chat-feature-hint">Hanya ikut lewat Email atau Salin teks, tidak ke GitHub.</span>
-                                <textarea id="chat-feature-note" rows="2" maxlength="800" placeholder="Contoh: Nomor WhatsApp saya"></textarea>
+                                <span class="chat-feature-hint">Hanya ikut terkirim lewat <b>Email</b> atau <b>Salin teks</b>. Tidak pernah dikirim ke GitHub (karena publik).</span>
+                                <textarea id="chat-feature-note" rows="3" maxlength="800" placeholder="Contoh: Nomor WhatsApp saya untuk dihubungi kalau ada yang kurang jelas."></textarea>
                             </label>
                             <div class="chat-feature-files">
-                                <span class="chat-feature-files-title">📎 Lampiran</span>
-                                <span class="chat-feature-hint">Maksimal 5 file, total 25 MB. File lebih besar: unggah ke Google Drive lalu tempel tautannya di ceritamu.</span>
+                                <span class="chat-feature-files-title">📎 Lampiran <small>(foto, video, dokumen, dll.)</small></span>
+                                <span class="chat-feature-hint">Maksimal <b>25 MB</b> total, sampai 5 file. Video atau file lebih besar? Unggah ke Google Drive, bagikan tautannya, lalu tulis di ceritamu dengan format Markdown: <code>[nama file](https://drive.google.com/...)</code></span>
                                 <label class="chat-feature-filebtn" for="chat-feature-files"><i class="fa-solid fa-paperclip"></i> Pilih file</label>
                                 <input type="file" id="chat-feature-files" multiple hidden>
                                 <ul class="chat-feature-filelist" id="chat-feature-filelist" hidden></ul>
@@ -440,12 +496,31 @@
                         </div>
                     </details>
 
-                    <p class="chat-feature-msg" id="chat-feature-msg" hidden></p>
-                    <div class="chat-feature-actions">
-                        <button type="button" id="chat-feature-email"><span><i class="fa-solid fa-envelope"></i> Kirim lewat Email</span><small>Pribadi</small></button>
-                        <button type="button" id="chat-feature-github"><span><i class="fa-brands fa-github"></i> Kirim lewat GitHub</span><small>Publik, jangan isi data pribadi</small></button>
-                        <button type="button" id="chat-feature-copy" class="is-secondary"><span><i class="fa-regular fa-copy"></i> Salin teks</span><small>Tempel sendiri</small></button>
-                    </div>
+                    <details class="chat-feature-fold chat-feature-tips">
+                        <summary><span>✍️ Tips menulis: boleh pakai format Markdown (.md)</span><i class="fa-solid fa-chevron-down chat-feature-chev" aria-hidden="true"></i></summary>
+                        <div class="chat-feature-fold-body">
+                            <p>Kolom cerita dan langkah mendukung Markdown. Lewat GitHub tulisanmu tampil rapi; lewat Email tampil sebagai teks biasa.</p>
+                            <ul>
+                                <li><code>**tebal**</code> dan <code>*miring*</code></li>
+                                <li><code>- butir</code> untuk daftar, <code>1.</code> untuk urutan langkah</li>
+                                <li><code>- [ ] tugas</code> untuk daftar centang</li>
+                                <li><code>&gt; kutipan</code> dan <code>`kode`</code></li>
+                                <li><code>[teks](https://alamat)</code> untuk tautan</li>
+                            </ul>
+                            <p>Belum paham? Tulis biasa saja, tidak apa-apa.</p>
+                        </div>
+                    </details>
+
+                    <section class="chat-feature-sec">
+                        <h4 class="chat-feature-sec-title"><span class="chat-feature-step">2</span> Pilih cara mengirim</h4>
+                        <p class="chat-feature-warn">⚠️ Kiriman lewat GitHub bisa dibaca siapa saja. Jangan menulis data pribadi (nomor HP, alamat, kata sandi). Kalau ragu, pakai Email.</p>
+                        <p class="chat-feature-msg" id="chat-feature-msg" hidden></p>
+                        <div class="chat-feature-actions">
+                            <button type="button" id="chat-feature-github"><span><i class="fa-brands fa-github"></i> Kirim lewat GitHub</span><small>Publik · bisa dipantau · lampiran ditarik manual</small></button>
+                            <button type="button" id="chat-feature-email"><span><i class="fa-solid fa-envelope"></i> Kirim lewat Email</span><small>Pribadi · bisa dengan catatan pribadi &amp; lampiran</small></button>
+                            <button type="button" id="chat-feature-copy" class="is-secondary"><span><i class="fa-regular fa-copy"></i> Salin teks (.md)</span><small>Tempel sendiri di mana saja</small></button>
+                        </div>
+                    </section>
                 </div>
             </div>
         </div>
