@@ -13,9 +13,9 @@ name: "CodeQL Advanced"
 
 on:
   push:
-    branches: [ "main", "guard" ]
+    branches: [ "main", "guard", "nufabase" ]
   pull_request:
-    branches: [ "main", "guard" ]
+    branches: [ "main", "guard", "nufabase" ]
   schedule:
     - cron: '24 5 * * 0'
 
