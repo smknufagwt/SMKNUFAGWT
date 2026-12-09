@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0f0">
+    <meta name="robots" content="noindex">
     <title>404 - Page Not Found | SMK NURUL FALAH</title>
     <link rel="icon" type="image/x-icon" sizes="16x16 24x24 32x32 48x48 64x64" href="/favicon.ico?v=2">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -167,6 +168,81 @@
         footer a { color: var(--neon); text-decoration: none; }
         footer a:hover { text-decoration: underline; }
 
+
+        /* ── Path yang diminta + saran rute (diisi script; tanpa JS blok ini tetap hidden) ── */
+        .path-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 0 18px;
+            padding: 8px 12px;
+            text-align: left;
+            background: rgba(0, 0, 0, 0.55);
+            border: 1px dashed rgba(31, 184, 53, 0.55);
+            border-radius: 8px;
+        }
+        .path-box[hidden], .suggest[hidden], .countdown[hidden] { display: none; }
+        .path-label { flex: none; font-size: 0.7rem; letter-spacing: 2px; color: var(--neon-dim); }
+        .path-box code {
+            min-width: 0;
+            overflow-wrap: anywhere;
+            font: inherit;
+            font-size: 0.9rem;
+            color: var(--glitch-red);
+            text-shadow: 0 0 6px rgba(255, 0, 60, 0.45);
+        }
+
+        .suggest {
+            margin: 0 0 24px;
+            padding: 16px 18px;
+            text-align: left;
+            background: rgba(0, 255, 0, 0.06);
+            border: 1px solid var(--neon);
+            border-radius: 10px;
+            box-shadow: 0 0 14px rgba(0, 255, 0, 0.2);
+        }
+        .suggest h2 { margin-bottom: 8px; font-size: 0.85rem; letter-spacing: 2px; text-transform: uppercase; color: var(--neon-dim); }
+        .suggest-link {
+            display: inline-block;
+            margin-bottom: 6px;
+            font-size: 1.25rem;
+            color: var(--neon);
+            text-decoration: none;
+            border-bottom: 1px solid var(--neon);
+        }
+        .suggest-link:hover, .suggest-link:focus-visible { background: var(--neon); color: #000; outline: none; }
+        .suggest-note { font-size: 0.85rem; color: var(--neon-dim); }
+
+        .countdown { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+        .countdown-bar { flex: 1; height: 4px; overflow: hidden; background: rgba(31, 184, 53, 0.25); border-radius: 2px; }
+        .countdown-bar span { display: block; width: 100%; height: 100%; background: var(--neon); transform-origin: left; }
+        .countdown-text { flex: none; font-size: 0.8rem; color: var(--neon-dim); }
+        .link-btn {
+            flex: none;
+            padding: 2px 10px;
+            font: inherit;
+            font-size: 0.8rem;
+            color: var(--glitch-red);
+            background: transparent;
+            border: 1px solid var(--glitch-red);
+            border-radius: 6px;
+        }
+        .link-btn:hover, .link-btn:focus-visible { background: var(--glitch-red); color: #000; outline: none; }
+
+        /* ── Kartu navigasi cepat ── */
+        .quick-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; list-style: none; }
+        .quick-grid a {
+            display: block;
+            padding: 10px 12px;
+            border: 1px solid rgba(31, 184, 53, 0.5);
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.35);
+            transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .quick-grid a:hover, .quick-grid a:focus-visible { background: var(--neon); color: #000; border-bottom-color: transparent; box-shadow: 0 0 12px rgba(0, 255, 0, 0.45); }
+        .quick-grid li { padding-left: 0; margin-bottom: 0; }
+        .quick-grid li::before { content: none; }
+
         @media (max-width: 600px) {
             body { font-size: 16px; }
             .container-404 { padding: 36px 18px 22px; }
@@ -178,6 +254,7 @@
         @media (prefers-reduced-motion: reduce) {
             .error-code::before, .error-code::after { animation: none; display: none; }
             h1::after { animation: none; }
+            .countdown-bar span { transition: none !important; }
         }
     </style>
 </head>
@@ -187,21 +264,38 @@
         <div class="error-code" data-text="404" aria-label="404">404</div>
 
         <h1>Halaman Tidak Ditemukan</h1>
-        <p class="error-desc">Maaf, halaman yang Anda cari tidak ada atau telah dipindahkan. Kemungkinan ada kesalahan dalam URL, halaman telah dihapus, atau sedang dalam perbaikan.</p>
+        <p class="error-desc">Alamat yang Anda buka tidak ada atau sudah dipindahkan. Cek penulisan URL, atau pilih tujuan di bawah.</p>
+
+        <div class="path-box" id="path-box" hidden>
+            <span class="path-label">PATH_DIMINTA</span>
+            <code id="req-path"></code>
+        </div>
+
+        <section class="suggest" id="suggest" aria-live="polite" hidden>
+            <h2>Maksud Anda?</h2>
+            <a class="suggest-link" id="suggest-link" href="/"></a>
+            <p class="suggest-note" id="suggest-note"></p>
+            <div class="countdown" id="countdown" hidden>
+                <div class="countdown-bar" aria-hidden="true"><span id="countdown-fill"></span></div>
+                <span class="countdown-text" id="countdown-text"></span>
+                <button type="button" class="link-btn" id="countdown-cancel">Batal</button>
+            </div>
+        </section>
 
         <div class="button-group">
             <a href="/" class="btn btn-primary">← Kembali ke Beranda</a>
-            <button type="button" class="btn" onclick="history.back()">Kembali</button>
+            <button type="button" class="btn" onclick="history.length > 1 ? history.back() : location.assign('/')">Kembali</button>
         </div>
 
         <nav class="info-box" aria-label="Navigasi cepat">
             <h2>Navigasi Cepat</h2>
-            <ul>
+            <ul class="quick-grid">
                 <li><a href="/">Beranda</a></li>
                 <li><a href="/#visi-misi">Visi &amp; Misi</a></li>
                 <li><a href="/#materi">Materi</a></li>
                 <li><a href="/#galeri">Galeri</a></li>
-                <li><a href="/blog">BLOG</a></li>
+                <li><a href="/blog">Blog</a></li>
+                <li><a href="/chat">Live Chat</a></li>
             </ul>
         </nav>
 
@@ -210,5 +304,111 @@
             <p>Intellectual Property of <a href="https://instagram.com/__lingg4" target="_blank" rel="noopener noreferrer">arlingkin</a></p>
         </footer>
     </main>
+
+    <script>
+    /*
+     * Saran rute untuk URL salah/subpath tidak ada.
+     * Input: location.pathname. Output: tautan saran + (opsional) redirect otomatis 5 dtk.
+     * Aman: path hanya ditulis via textContent; tujuan redirect HANYA dari daftar ROUTES (bukan dari URL).
+     */
+    (function () {
+        'use strict';
+
+        var REDIRECT_DELAY_MS = 5000;
+        var ROUTES = [
+            { path: '/',            label: 'Beranda',     keys: ['index', 'home', 'beranda', 'main'] },
+            { path: '/blog',        label: 'Blog',        keys: ['blog', 'berita', 'artikel', 'news', 'posts'] },
+            { path: '/chat',        label: 'Live Chat',   keys: ['chat', 'obrolan'] },
+            { path: '/#galeri',     label: 'Galeri',      keys: ['galeri', 'gallery', 'foto'] },
+            { path: '/#materi',     label: 'Materi',      keys: ['materi', 'belajar'] },
+            { path: '/#visi-misi',  label: 'Visi & Misi', keys: ['visi-misi', 'visi', 'misi', 'tentang', 'about'] }
+        ];
+
+        /** Jarak edit Levenshtein (string pendek, jadi O(n*m) aman). */
+        function distance(a, b) {
+            var prev = [], cur, i, j;
+            for (j = 0; j <= b.length; j++) prev[j] = j;
+            for (i = 1; i <= a.length; i++) {
+                cur = [i];
+                for (j = 1; j <= b.length; j++) {
+                    cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+                }
+                prev = cur;
+            }
+            return prev[b.length];
+        }
+
+        /** Normalisasi path -> segmen huruf kecil tanpa ekstensi halaman. */
+        function segmentsOf(pathname) {
+            var p = pathname;
+            try { p = decodeURIComponent(pathname); } catch (e) { /* path rusak: pakai mentah */ }
+            return p.toLowerCase().replace(/\.(html?|php|aspx?)$/, '').split('/').filter(Boolean);
+        }
+
+        /** @returns {{route:Object, strong:boolean, reason:string}|null} */
+        function findSuggestion(segments) {
+            if (!segments.length) return null;
+            var first = segments[0], best = null, bestDist = Infinity, i, k, d;
+
+            for (i = 0; i < ROUTES.length; i++) {
+                if (ROUTES[i].keys.indexOf(first) !== -1) {
+                    return {
+                        route: ROUTES[i],
+                        strong: true,
+                        reason: segments.length > 1
+                            ? 'Sub-halaman ini tidak ada, jadi diarahkan ke halaman induknya.'
+                            : 'Penulisan URL sedikit berbeda dari alamat yang benar.'
+                    };
+                }
+            }
+            for (i = 0; i < ROUTES.length; i++) {
+                for (k = 0; k < ROUTES[i].keys.length; k++) {
+                    d = distance(first, ROUTES[i].keys[k]);
+                    if (d < bestDist) { bestDist = d; best = ROUTES[i]; }
+                }
+            }
+            var limit = first.length <= 4 ? 1 : 2;
+            if (best && bestDist <= limit) {
+                return { route: best, strong: bestDist <= 1, reason: 'Mirip dengan halaman ini, mungkin salah ketik.' };
+            }
+            return null;
+        }
+
+        var pathname = location.pathname;
+        if (pathname === '/' || pathname === '') return;
+
+        var $ = function (id) { return document.getElementById(id); };
+        $('req-path').textContent = pathname;
+        $('path-box').hidden = false;
+
+        var hit = findSuggestion(segmentsOf(pathname));
+        if (!hit) return;
+
+        var link = $('suggest-link');
+        link.href = hit.route.path;
+        link.textContent = hit.route.label + '  ' + hit.route.path;
+        $('suggest-note').textContent = hit.reason;
+        $('suggest').hidden = false;
+
+        if (!hit.strong) return;
+
+        var left = REDIRECT_DELAY_MS, timer, fill = $('countdown-fill'), text = $('countdown-text');
+        $('countdown').hidden = false;
+
+        function render() {
+            text.textContent = Math.ceil(left / 1000) + ' dtk';
+            fill.style.transform = 'scaleX(' + Math.max(left / REDIRECT_DELAY_MS, 0) + ')';
+        }
+        function stop() { clearInterval(timer); $('countdown').hidden = true; }
+
+        render();
+        timer = setInterval(function () {
+            left -= 250;
+            if (left <= 0) { stop(); location.replace(hit.route.path); return; }
+            render();
+        }, 250);
+        $('countdown-cancel').addEventListener('click', stop);
+    })();
+    </script>
 </body>
 </html>
