@@ -1,13 +1,13 @@
 /* earth-func.js — Bumi berputar di header Global Live Chat.
    Klik bumi = tampilkan / sembunyikan toolbar chat (format teks, pengaturan, perlebar panel).
-   Default tersembunyi; pilihan disimpan di localStorage dan dipakai lagi saat halaman dibuka. */
+   Default tampil untuk pengunjung baru; pilihan disimpan di localStorage dan dipakai lagi saat halaman dibuka. */
 (function () {
     'use strict';
 
     const KEY = 'nufa_chat_tools';
 
     function readSaved() {
-        try { return localStorage.getItem(KEY) === 'on'; } catch (e) { return false; }
+        try { const v = localStorage.getItem(KEY); return v === null ? true : v === 'on'; } catch (e) { return true; }
     }
 
     function save(on) {

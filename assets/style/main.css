@@ -1078,7 +1078,7 @@
     to   { transform: translate3d(0, 0, 0); }
 }
 
-/* Toolbar chat (format teks, pengaturan, perlebar panel): tersembunyi default, dibuka lewat klik bumi */
+/* Toolbar chat (format teks, pengaturan, perlebar panel): tampil default (class tools-on), disembunyikan lewat klik bumi */
 #chat-panel:not(.tools-on) #chat-format-bar,
 #chat-panel:not(.tools-on) #media-settings-panel { display: none !important; }
 
@@ -1150,6 +1150,8 @@ footer .author-link:hover::after { left: 140%; }
     92% { transform: translate(0, 0); text-shadow: none; }
     95% { transform: translate(1px, 0); text-shadow: 1px 0 var(--glitch-blue), -1px 0 var(--glitch-red); }
 }
+/* Tanpa jaringan: getar kata ONLINE mati, hidup lagi saat tersambung (class diatur online-blink.js) */
+html.net-offline .online-word { animation: none; transform: none; text-shadow: none; }
 .dot-online.is-dyn { animation: none; transition: opacity .06s linear, box-shadow .06s linear; }
 
 /* ── Design tokens (skala; dipakai bertahap) ── */

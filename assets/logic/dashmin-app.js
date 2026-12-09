@@ -53,6 +53,18 @@
         return svg;
     }
 
+    function loaderNode(text, sub) {
+        const d = document.createElement('div');
+        d.className = 'cyber-loader';
+        d.setAttribute('role', 'status');
+        d.setAttribute('aria-live', 'polite');
+        d.innerHTML = '<span class="cl-core" aria-hidden="true"><i></i><i></i><i></i></span>'
+            + '<span class="cl-text">' + text + '<span class="cl-dots">...</span></span>'
+            + '<span class="cl-bar" aria-hidden="true"></span>'
+            + '<span class="cl-sub">' + (sub || '// SINKRONISASI FIRESTORE') + '</span>';
+        return d;
+    }
+
     function emptyNode(text, iconName) {
         const p = document.createElement('p');
         p.className = 'dashmin-empty';
@@ -333,7 +345,7 @@
     }
 
     async function loadPending() {
-        el['pending-list'].innerHTML = '<p class="dashmin-empty">Memuat...</p>';
+        el['pending-list'].replaceChildren(loaderNode('Memuat permintaan'));
         try {
             const snap = await db.collection('room_access_requests')
                 .where('status', '==', 'pending')
@@ -428,7 +440,7 @@
     }
 
     async function loadMembers() {
-        el['members-list'].innerHTML = '<p class="dashmin-empty">Memuat...</p>';
+        el['members-list'].replaceChildren(loaderNode('Memuat member'));
         try {
             const snap = await db.collection('room_members').get();
             allMembers = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
@@ -629,7 +641,7 @@
                     + (histItems.length >= HIST_MAX ? ' (' + HIST_MAX + ' terbaru)' : '');
         el['hist-refresh'].disabled = histLoading;
 
-        if (histLoading) { list.replaceChildren(emptyNode('Memuat...', 'clock')); return; }
+        if (histLoading) { list.replaceChildren(loaderNode('Memuat riwayat')); return; }
         if (histError) { list.replaceChildren(emptyNode(histError, 'x')); return; }
         if (!histItems.length) { list.replaceChildren(emptyNode('Belum ada email yang tercatat.', 'mail')); return; }
         if (!shown.length) { list.replaceChildren(emptyNode('Tidak ada email yang cocok.', 'search')); return; }
@@ -756,7 +768,7 @@
 
     async function loadAdmins() {
         if (!el['admins-list']) return;
-        el['admins-list'].innerHTML = '<p class="dashmin-empty">Memuat admin...</p>';
+        el['admins-list'].replaceChildren(loaderNode('Memuat admin'));
         try {
             const snap = await db.collection('profiles').where('is_admin', '==', true).get();
             let adminList = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
@@ -986,7 +998,8 @@
         el['chat-delall'].disabled = chatBusy || !chatItems.length;
         el['chat-more'].hidden = chatDone || !chatItems.length;
         el['chat-more'].disabled = chatLoading;
-        el['chat-more'].textContent = chatLoading ? 'Memuat...' : 'Muat lebih banyak';
+        if (chatLoading) el['chat-more'].innerHTML = '<i class="cl-mini" aria-hidden="true"></i>Memuat...';
+        else el['chat-more'].textContent = 'Muat lebih banyak';
 
         list.textContent = '';
         const note = (msg) => {
@@ -999,7 +1012,11 @@
             note('Gagal memuat: ' + chatError + (chatError === 'permission-denied' ? ' — pastikan firestore.rules terbaru sudah ter-deploy.' : ''));
             return;
         }
-        if (!chatItems.length) { note(chatLoading ? 'Memuat...' : 'Belum ada pesan di sumber ini.'); return; }
+        if (!chatItems.length) {
+            if (chatLoading) list.appendChild(loaderNode('Memuat pesan'));
+            else note('Belum ada pesan di sumber ini.');
+            return;
+        }
         if (!shown.length) { note('Tidak ada pesan yang cocok dengan pencarian.'); return; }
         shown.forEach((item) => list.appendChild(chatRow(item)));
     }

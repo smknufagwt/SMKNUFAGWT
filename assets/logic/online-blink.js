@@ -38,5 +38,10 @@
         start();
     }
     document.addEventListener('visibilitychange', () => { if (!document.hidden) start(); });
+    // Tanpa jaringan: class net-offline mematikan getar kata ONLINE (CSS); hidup lagi saat tersambung.
+    function syncNet() { document.documentElement.classList.toggle('net-offline', !navigator.onLine); }
+    window.addEventListener('online', syncNet);
+    window.addEventListener('offline', syncNet);
+    syncNet();
     window.OnlineBlink = { set };
 })();

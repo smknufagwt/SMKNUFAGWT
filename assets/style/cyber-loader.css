@@ -1,0 +1,104 @@
+/* cyber-loader.css — indikator loading bertema cyber (dipakai chat & dashmin).
+   Warna lewat --cl-color (default --neon). Murni CSS: cincin ganda berputar, inti berdenyut, bar sweep, scanline, teks glitch. */
+.cyber-loader {
+    --cl: var(--cl-color, var(--neon, #0f0));
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 20px 14px;
+    overflow: hidden;
+    color: var(--cl);
+    font-family: var(--font-main, "Share Tech Mono", monospace);
+    font-size: 0.74rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-align: center;
+}
+#chat-messages > .cyber-loader { margin: auto; width: 100%; }
+.cyber-loader::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--cl), transparent);
+    opacity: 0.35;
+    animation: cl-scan 2.2s linear infinite;
+    pointer-events: none;
+}
+.cl-core { position: relative; display: block; width: 46px; height: 46px; }
+.cl-core i { position: absolute; border-radius: 50%; }
+.cl-core i:nth-child(1) {
+    inset: 0;
+    border: 2px solid transparent;
+    border-top-color: var(--cl);
+    border-right-color: var(--cl);
+    filter: drop-shadow(0 0 4px var(--cl));
+    animation: cl-spin 1.1s linear infinite;
+}
+.cl-core i:nth-child(2) {
+    inset: 7px;
+    border: 2px solid transparent;
+    border-bottom-color: var(--cl);
+    border-left-color: var(--cl);
+    opacity: 0.75;
+    animation: cl-spin 1.7s linear infinite reverse;
+}
+.cl-core i:nth-child(3) {
+    inset: 17px;
+    background: var(--cl);
+    box-shadow: 0 0 10px var(--cl);
+    animation: cl-pulse 1.2s ease-in-out infinite;
+}
+.cl-text { display: inline-block; font-weight: bold; text-shadow: 0 0 8px var(--cl); animation: cl-glitch 2.6s steps(1) infinite; }
+.cl-dots { display: inline-block; vertical-align: bottom; width: 0; overflow: hidden; letter-spacing: 0; animation: cl-dots 1.2s steps(4, end) infinite; }
+.cl-bar { position: relative; display: block; width: min(190px, 70%); height: 3px; border-radius: 2px; overflow: hidden; background: rgba(128, 128, 128, 0.2); }
+.cl-bar::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, var(--cl), transparent);
+    box-shadow: 0 0 8px var(--cl);
+    animation: cl-sweep 1.3s ease-in-out infinite;
+}
+.cl-sub { font-size: 0.58rem; letter-spacing: 0.12em; opacity: 0.55; }
+
+/* spinner kecil untuk tombol */
+.cl-mini {
+    display: inline-block;
+    width: 0.9em;
+    height: 0.9em;
+    margin-right: 0.4em;
+    vertical-align: -0.12em;
+    border: 2px solid transparent;
+    border-top-color: currentColor;
+    border-right-color: currentColor;
+    border-radius: 50%;
+    animation: cl-spin 0.8s linear infinite;
+}
+
+@keyframes cl-spin { to { transform: rotate(360deg); } }
+@keyframes cl-pulse { 0%, 100% { transform: scale(0.55); opacity: 0.6; } 50% { transform: scale(1); opacity: 1; } }
+@keyframes cl-sweep { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+@keyframes cl-scan { 0% { top: -4%; } 100% { top: 104%; } }
+@keyframes cl-dots { to { width: 3ch; } }
+@keyframes cl-glitch {
+    0%, 84%, 100% { transform: translate(0, 0); }
+    86% { transform: translate(-1px, 0); text-shadow: 1px 0 #f0f, -1px 0 #0ff; }
+    90% { transform: translate(1px, -1px); text-shadow: -1px 0 #f0f, 1px 0 #0ff; }
+    94% { transform: translate(0, 0); }
+}
+
+.lite-mode .cyber-loader::before { display: none; }
+.lite-mode .cl-text { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+    .cyber-loader::before, .cl-core i, .cl-text, .cl-mini { animation: none; }
+    .cl-dots { animation: none; width: 3ch; }
+    .cl-bar::after { animation: none; width: 100%; opacity: 0.5; }
+}

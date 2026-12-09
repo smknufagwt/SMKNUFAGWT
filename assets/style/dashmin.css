@@ -817,3 +817,7 @@ textarea.dashmin-modal-input {
 
 a.dashmin-nav-title { text-decoration: none; }
 a.dashmin-nav-title:hover { color: #fff3c4; }
+
+/* ── loader cyber: warna emas sesuai tema dashmin ── */
+.cyber-loader { --cl-color: var(--chat-gold-bright, #ffd45a); }
+.dashmin-gate .cyber-loader { padding: 8px 0; }

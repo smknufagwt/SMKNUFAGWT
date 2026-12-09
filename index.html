@@ -52,6 +52,7 @@
     <script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js" crossorigin="anonymous"></script>
 
     <link rel="stylesheet" href="assets/style/main.css">
+<link rel="stylesheet" href="assets/style/cyber-loader.css">
     <link rel="stylesheet" href="assets/style/variable.css">
     <link rel="stylesheet" href="assets/style/voice-note.css">
 </head>
@@ -101,10 +102,10 @@
 
     <div id="chat-toast-stack"></div>
 
-    <div id="chat-panel">
+    <div id="chat-panel" class="tools-on">
         <div id="chat-panel-head">
 
-<button type="button" id="earth-toggle" class="bumi-muter-3d" aria-pressed="false" aria-controls="chat-format-bar" aria-label="Tampilkan toolbar chat" title="Tampilkan toolbar chat"><span class="earth-sphere" aria-hidden="true"><span class="earth-map"></span></span></button>
+<button type="button" id="earth-toggle" class="bumi-muter-3d" aria-pressed="true" aria-controls="chat-format-bar" aria-label="Sembunyikan toolbar chat" title="Sembunyikan toolbar chat"><span class="earth-sphere" aria-hidden="true"><span class="earth-map"></span></span></button>
             <span>GLOBAL LIVE CHAT ANONIM </span>
             <div id="chat-head-right">
                 <button type="button" id="chat-notif-toggle" class="chat-icon-btn" onclick="GlobalChat.toggleNotif()" title="Toggle Notifikasi"><i class="fa-solid fa-bell-slash"></i></button>
@@ -124,7 +125,7 @@
             <i class="fa-solid fa-chevron-down" id="chat-online-chevron"></i>
         </div>
         <div id="chat-online-list"></div>
-        <div id="chat-messages"><div class="chat-msg"><span class="chat-text">// Memuat pesan...</span></div></div>
+        <div id="chat-messages"><div class="cyber-loader" role="status" aria-live="polite"><span class="cl-core" aria-hidden="true"><i></i><i></i><i></i></span><span class="cl-text">Memuat pesan<span class="cl-dots">...</span></span><span class="cl-bar" aria-hidden="true"></span><span class="cl-sub">// SINKRONISASI FIRESTORE</span></div></div>
         
         <div id="chat-input-row">
     <div id="chat-input-wrap">
@@ -1394,7 +1395,7 @@ const onlineHtml = ids.map(key => {
                 const box = document.getElementById('chat-messages');
                 const btn = document.getElementById('chat-load-history-btn');
                 this.historyLoading = true;
-                if (btn) { btn.disabled = true; btn.textContent = 'Memuat...'; }
+                if (btn) { btn.disabled = true; btn.innerHTML = '<i class="cl-mini" aria-hidden="true"></i>Memuat...'; }
                 try {
                     const snap = await this.db.collection('global_chat')
                         .orderBy('ts', 'desc')
