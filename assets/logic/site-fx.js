@@ -306,13 +306,23 @@
             },
         };
 
+        // Format audio: Opus .ogg (jauh lebih kecil) bila browser mendukung; selain itu fallback
+        // ringan (mp3/m4a). Safari lama belum bisa Opus-in-Ogg, makanya fallback tetap disimpan.
+        const AUDIO_OPUS_OK = (() => {
+            try { return document.createElement('audio').canPlayType('audio/ogg; codecs="opus"') !== ''; }
+            catch (e) { return false; }
+        })();
+        function pickAudioUrl(name, fallbackExt) {
+            return "assets/audio/" + name + "." + (AUDIO_OPUS_OK ? "ogg" : fallbackExt);
+        }
+
         // Jadwal BGM otomatis berdasar waktu WIB (UTC+7), lepas dari timezone device:
         // - Sabtu 06:00 s.d. Senin 06:00 (WIB) -> weekend override
         // - Selain itu: 06:00-18:00 -> bgm.mp3 (pagi/siang), 18:00-06:00 -> aurora-dawn (malam)
         function getScheduledBgm() {
-            const dayUrl = "assets/audio/bgm.mp3";
-            const nightUrl = "assets/audio/aurora-dawn.m4a";
-            const weekendUrl = "assets/audio/spocks-cryo-bed.m4a";
+            const dayUrl = pickAudioUrl("bgm", "mp3");
+            const nightUrl = pickAudioUrl("aurora-dawn", "m4a");
+            const weekendUrl = pickAudioUrl("spocks-cryo-bed", "m4a");
 
             const now = new Date();
             const wib = new Date(now.getTime() + now.getTimezoneOffset() * 60000 + 7 * 3600000);
@@ -843,8 +853,8 @@ toggleLatency: function() {
             let clickTimeout;
             let isInterlinkedMode = false;
 
-            const originalBgmUrl = "assets/audio/bgm.mp3"; 
-            const interlinkedBgmUrl = "assets/audio/interlinked.mp3"; 
+            const originalBgmUrl = pickAudioUrl("bgm", "mp3");
+            const interlinkedBgmUrl = pickAudioUrl("interlinked", "m4a");
 
             subtitle.addEventListener("click", () => {
                 clickCount++;

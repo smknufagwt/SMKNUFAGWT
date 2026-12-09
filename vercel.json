@@ -21,7 +21,7 @@
       ]
     },
     {
-      "source": "/(.*)\\.(jpg|jpeg|png|mp3|m4a)",
+      "source": "/(.*)\\.(jpg|jpeg|png|mp3|m4a|ogg)",
       "headers": [
         {
           "key": "Cache-Control",
