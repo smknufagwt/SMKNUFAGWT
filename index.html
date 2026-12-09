@@ -848,6 +848,7 @@ document.addEventListener('keydown', (e) => {
             },
 
             async init() {
+                if (!this._dbReadyP) this._dbReadyP = new Promise((r) => { this._dbReadyRes = r; });
                 this.initTime = Date.now();
                 this.myDevice = this._detectDevice();
                 this.presenceId = sessionStorage.getItem('nufa_presence_id') || ('U-' + Math.random().toString(36).slice(2, 9));
@@ -864,7 +865,10 @@ document.addEventListener('keydown', (e) => {
                         // cek app [DEFAULT] (bukan apps.length): app 'chat' milik /chat bisa terbentuk lebih dulu
                         if (!firebase.apps.some(a => a.name === '[DEFAULT]')) firebase.initializeApp(FIREBASE_CONFIG);
                         this.db = firebase.firestore();
-                        const persist = this.db.enablePersistence({ synchronizeTabs: true }).catch((e) => {
+                        let persist;
+                        try { persist = this.db.enablePersistence({ synchronizeTabs: true }); }
+                        catch (e) { persist = Promise.reject(e); }
+                        persist = persist.catch((e) => {
                             if (e.code === 'failed-precondition') {
                                 console.warn('[Chat] Persistence gagal (multi-tab tanpa sync):', e.message);
                             } else if (e.code === 'unimplemented') {
@@ -872,15 +876,17 @@ document.addEventListener('keydown', (e) => {
                             }
                         });
                         await Promise.race([persist, new Promise((r) => setTimeout(r, 1500))]);
+                        if (this._dbReadyRes) this._dbReadyRes();
                         this.listen();
                         await this._ipReady;
                         this.startPresence();
                         return;
                     } catch (e) {
+                        this.db = null;
                         console.warn('Firebase gagal init, fallback ke mode lokal:', e);
                     }
                 }
-                
+
                 if (configured && !this._retryOnline) {
                     this._retryOnline = () => {
                         if (this.db) return;
@@ -890,9 +896,20 @@ document.addEventListener('keydown', (e) => {
                     };
                     window.addEventListener('online', this._retryOnline);
                 }
+                this._initTries = (this._initTries || 0) + 1;
+                const connecting = configured && this._initTries <= 6 && navigator.onLine !== false;
+                if (connecting && !this._retryTimer) {
+                    this._retryTimer = setTimeout(() => {
+                        this._retryTimer = null;
+                        if (this.db) return;
+                        this.init().catch(e => console.warn('[Chat] init ulang gagal:', e));
+                    }, Math.min(3000 * this._initTries, 12000));
+                }
                 await this._ipReady;
                 this.renderMessages([
-                    { ip: 'SYSTEM', text: '⚠️ — chat ini cuma lokal di browser kamu sendiri. aktifkan internet untuk mengaktifkan global live chat sungguhan.', ts: Date.now() }
+                    { ip: 'SYSTEM', text: connecting
+                        ? '⏳ — menyambungkan ke global live chat…'
+                        : '⚠️ — chat ini cuma lokal di browser kamu sendiri. aktifkan internet untuk mengaktifkan global live chat sungguhan.', ts: Date.now() }
                 ]);
                 this.renderOnlineList({ [this.presenceId]: { device: this.myDevice, ts: Date.now() } });
             },
@@ -1836,6 +1853,7 @@ const onlineHtml = ids.map(key => {
                 // Kata kasar otomatis disensor jadi tanda bintang sebelum disimpan.
                 const text = WordFilter.clean(rawText.slice(0, 2048));
 
+                if (!this.db && this._dbReadyP) await Promise.race([this._dbReadyP, new Promise((r) => setTimeout(r, 5000))]);
                 if (!this.myIp && this._ipReady) await this._ipReady;
                 const payload = {
                     ip: this._maskIp(this.myIp),

@@ -24,7 +24,7 @@
 
     function getDb() {
         if (typeof firebase === 'undefined' || !firebase.apps || !firebase.apps.length) return null;
-        return (firebase.apps.find((a) => a.name === 'chat') || firebase.apps[0]).firestore();
+        return (firebase.apps.find((a) => a.name === 'chat') || firebase.apps.find((a) => a.name === '[DEFAULT]') || firebase.apps[0]).firestore();
     }
 
     // ── render token [🎤 0:12]{voice:ID} di bubble ──

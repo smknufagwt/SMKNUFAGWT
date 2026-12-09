@@ -4,6 +4,7 @@
     const LS_KEY = 'nufa_user_in_counted';
     const ID_KEY = 'nufa_vid';
     let counted = false;
+    let busy = false;
 
     function mountBadge() {
         const log = document.getElementById('system-log');
@@ -30,24 +31,47 @@
     function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
     function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
-    function getVid() {
-        let id = lsGet(ID_KEY) || ckGet(ID_KEY);
-        if (!id || !/^[A-Za-z0-9_-]{16,64}$/.test(id)) {
-            id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 12)).replace(/[^A-Za-z0-9_-]/g, '');
-            if (id.length < 16) id += Math.random().toString(36).slice(2, 12);
-        }
-        lsSet(ID_KEY, id); ckSet(ID_KEY, id);
-        return id;
+    const VID_RE = /^[A-Za-z0-9_-]{16,64}$/;
+    const SEED_KEY = 'nufa_vseed';
+    const SEED_RE = /^[a-f0-9]{32}$/;
+    const HASH_RE = /^[a-f0-9]{64}$/;
+
+    async function getVid() {
+        try {
+            const old = lsGet(ID_KEY) || ckGet(ID_KEY);
+            if (old && VID_RE.test(old)) { lsSet(ID_KEY, old); ckSet(ID_KEY, old); return old; }
+            if (!window.crypto || !crypto.subtle || !crypto.getRandomValues || !window.TextEncoder) return null;
+            let seed = lsGet(SEED_KEY) || ckGet(SEED_KEY);
+            if (!seed || !SEED_RE.test(seed)) {
+                const b = new Uint8Array(16);
+                crypto.getRandomValues(b);
+                seed = Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+            }
+            lsSet(SEED_KEY, seed); ckSet(SEED_KEY, seed);
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('nufa-visitor-v1|' + seed));
+            const id = Array.from(new Uint8Array(buf), x => x.toString(16).padStart(2, '0')).join('');
+            if (!HASH_RE.test(id)) return null;
+            lsSet(ID_KEY, id); ckSet(ID_KEY, id);
+            if ((lsGet(ID_KEY) || ckGet(ID_KEY)) !== id) return null;
+            return id;
+        } catch (e) { return null; }
     }
 
     function markCounted() { lsSet(LS_KEY, String(Date.now())); ckSet(LS_KEY, '1'); counted = true; }
     function isCounted() { return counted || !!lsGet(LS_KEY) || ckGet(LS_KEY) === '1'; }
 
     async function countOnce(ref) {
-        if (isCounted() || navigator.onLine === false) { if (isCounted()) markCounted(); return; }
-        counted = true;
-        const db = firebase.firestore();
-        const visitor = db.collection('user_in_visitors').doc(getVid());
+        if (isCounted()) { markCounted(); return; }
+        if (navigator.onLine === false || busy) return;
+        busy = true;
+        try { await doCount(ref); } finally { busy = false; }
+    }
+
+    async function doCount(ref) {
+        const vid = await getVid();
+        if (!vid) return;
+        const db = ref.firestore;
+        const visitor = db.collection('user_in_visitors').doc(vid);
         const inc = () => ref.update({ count: firebase.firestore.FieldValue.increment(1) });
         try {
             const batch = db.batch();
@@ -58,10 +82,10 @@
             return;
         } catch (e) {
             if (e.code === 'permission-denied') {
-                try { if ((await visitor.get()).exists) { markCounted(); return; } } catch (_) {}
+                try { if ((await visitor.get()).exists) markCounted(); } catch (_) {}
+                return;
             } else if (e.code !== 'not-found') {
                 console.warn('[user_in] gagal hitung:', e.code || e.message);
-                counted = false;
                 return;
             }
         }
@@ -74,15 +98,22 @@
             markCounted();
         } catch (e) {
             console.warn('[user_in] gagal hitung:', e.code || e.message);
-            counted = false;
         }
+    }
+
+    function counterDb() {
+        try {
+            const app = firebase.apps.find(a => a.name === 'counter') || firebase.initializeApp(FIREBASE_CONFIG, 'counter');
+            return app.firestore();
+        } catch (e) { return null; }
     }
 
     async function initCounter() {
         if (typeof firebase === 'undefined' || !firebase.firestore || typeof FIREBASE_CONFIG === 'undefined') return;
         if (!FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey.startsWith('%%')) return;
-        if (!firebase.apps.some(a => a.name === '[DEFAULT]')) firebase.initializeApp(FIREBASE_CONFIG);
-        const ref = firebase.firestore().collection('user_in').doc('total');
+        const db = counterDb();
+        if (!db) return;
+        const ref = db.collection('user_in').doc('total');
 
         countOnce(ref);
         window.addEventListener('online', () => countOnce(ref));
@@ -142,5 +173,5 @@
 
     function init() { mountBadge(); initReveal(); initBeams(); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-    window.addEventListener('load', () => { initCounter().catch(() => {}); });
+    window.addEventListener('load', () => { setTimeout(() => { initCounter().catch(() => {}); }, 1500); });
 })();
