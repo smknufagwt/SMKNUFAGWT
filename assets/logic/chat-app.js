@@ -23,8 +23,8 @@
     const ALL_ROOM_IDS = ['public', 'announcement'].concat(CLASS_ROOM_IDS);
 
     const ACCOUNT_HINT_MESSAGES = [
-        'Klik gembok ini untuk login 👉',
-        'Login Google, cukup 1x klik 👉',
+        'Klik gembok ini untuk login →',
+        'Login Google, cukup 1x klik →',
     ];
 
     let db = null;
@@ -840,7 +840,7 @@
         if (greetEl) {
             if (currentUser) {
                 const firstName = (currentUser.displayName || '').split(' ')[0] || 'Sobat NUFA';
-                greetEl.textContent = 'Selamat datang di obrolan NufaBase, ' + firstName + ' 🖐️\nMasih dalam tahap pengembangan (Beta).\nTips: ganti nama di akun Google kamu, nama di sini otomatis ikut berubah.';
+                greetEl.textContent = 'Selamat datang di obrolan NufaBase, ' + firstName + '\nMasih dalam tahap pengembangan (Beta).\nTips: ganti nama di akun Google kamu, nama di sini otomatis ikut berubah.';
                 greetEl.hidden = false;
             } else {
                 greetEl.hidden = true;

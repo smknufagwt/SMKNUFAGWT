@@ -1341,3 +1341,7 @@ html[data-chat-theme="light"] .chat-nav-title { text-shadow: none; }
 #chat-view .chat-room-group-label i, #chat-view .chat-poll-tag i, #chat-view .chat-footer-link i { margin-right: 6px; }
 #chat-view .chat-room-group-label i { margin-right: 0; }
 #chat-view .chat-nav-title, #chat-view .chat-beta-badge { text-shadow: none; }
+
+.ic { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.2em; flex: none; }
+.chat-logout-ico .ic { width: 1.8rem; height: 1.8rem; }
+.chat-home-btn .ic, .chat-feature-close .ic, #chat-close .ic { width: 1.2em; height: 1.2em; vertical-align: middle; }

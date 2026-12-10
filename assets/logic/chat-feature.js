@@ -74,7 +74,7 @@
                 const li = document.createElement('li');
                 const n = document.createElement('span'); n.className = 'fname'; n.textContent = f.name;
                 const s = document.createElement('span'); s.className = 'fsize'; s.textContent = mb(f.size);
-                const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', 'Hapus ' + f.name);
+                const x = document.createElement('button'); x.type = 'button'; x.innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6l12 12"/></svg>'; x.setAttribute('aria-label', 'Hapus ' + f.name);
                 x.addEventListener('click', () => { files.splice(i, 1); renderFiles(); });
                 li.append(n, s, x); list.appendChild(li);
             });

@@ -57,6 +57,7 @@
     <link rel="stylesheet" href="assets/style/voice-note.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="ic-x-mark" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6l12 12"/></symbol></defs></svg>
 
 
     <audio id="bgm" src="assets/audio/bgm.mp3" preload="none" loop></audio>
@@ -109,7 +110,7 @@
             <span>GLOBAL LIVE CHAT ANONIM </span>
             <div id="chat-head-right">
                 <button type="button" id="chat-notif-toggle" class="chat-icon-btn" onclick="GlobalChat.toggleNotif()" title="Toggle Notifikasi"><i class="fa-solid fa-bell-slash"></i></button>
-                <button type="button" id="chat-close" onclick="GlobalChat.toggle()">✕</button>
+                <button type="button" id="chat-close" onclick="GlobalChat.toggle()" aria-label="Tutup"><svg class="ic" aria-hidden="true"><use href="#ic-x-mark"/></svg></button>
             </div>
         </div>
           <div id="chat-headline-bar">
@@ -768,7 +769,7 @@ document.addEventListener('keydown', (e) => {
             // Versi ringkas teks-saja (untuk marquee/toast) — tanpa tag/media biar tidak merusak layout scroll.
             toPlain(raw) {
                 let text = String(raw);
-                text = text.replace(/\[([^\[\]]*)\]\{([^{}]+)\}/g, (m, alt) => alt ? `📷 ${alt}` : '📷');
+                text = text.replace(/\[([^\[\]]*)\]\{([^{}]+)\}/g, (m, alt) => alt ? `[Gambar] ${alt}` : '[Gambar]');
                 text = text.replace(/\[([^\[\]]+)\]\(([^()]+)\)/g, (m, label) => label);
                 text = text.replace(/^>\s?/gm, '');
                 text = text.replace(/\*([^\*\n]+)\*/g, '$1');
@@ -905,11 +906,10 @@ document.addEventListener('keydown', (e) => {
                         this.init().catch(e => console.warn('[Chat] init ulang gagal:', e));
                     }, Math.min(3000 * this._initTries, 12000));
                 }
+                if (connecting) return;
                 await this._ipReady;
                 this.renderMessages([
-                    { ip: 'SYSTEM', text: connecting
-                        ? '⏳ — menyambungkan ke global live chat…'
-                        : '⚠️ — chat ini cuma lokal di browser kamu sendiri. aktifkan internet untuk mengaktifkan global live chat sungguhan.', ts: Date.now() }
+                    { ip: 'SYSTEM', text: 'Chat ini cuma lokal di browser kamu sendiri. Aktifkan internet untuk mengaktifkan global live chat sungguhan.', ts: Date.now() }
                 ]);
                 this.renderOnlineList({ [this.presenceId]: { device: this.myDevice, ts: Date.now() } });
             },
@@ -1194,22 +1194,22 @@ const onlineHtml = ids.map(key => {
                     if ('Notification' in window && Notification.permission === 'default') {
                         const permission = await Notification.requestPermission();
                         if (permission !== 'granted') {
-                            this._showToast({ ip: 'SYSTEM', text: '⚠ Izin notifikasi ditolak browser.' });
+                            this._showToast({ ip: 'SYSTEM', text: 'Izin notifikasi ditolak browser.' });
                             return;
                         }
                     }
                     if (Notification.permission !== 'granted') {
-                        this._showToast({ ip: 'SYSTEM', text: '⚠ Izin notifikasi diblokir — aktifkan manual di pengaturan browser.' });
+                        this._showToast({ ip: 'SYSTEM', text: 'Izin notifikasi diblokir — aktifkan manual di pengaturan browser.' });
                         return;
                     }
                     this.notifEnabled = true;
                     localStorage.setItem('nufa_chat_notif', 'on');
-                    this._showToast({ ip: 'SYSTEM', text: '🔔 Notifikasi aktif — kamu akan dapat alert untuk setiap chat baru.' });
+                    this._showToast({ ip: 'SYSTEM', text: 'Notifikasi aktif — kamu akan dapat alert untuk setiap chat baru.' });
                     if (window.NufaNotify) window.NufaNotify.requestPermission();
                 } else {
                     this.notifEnabled = false;
                     localStorage.setItem('nufa_chat_notif', 'off');
-                    this._showToast({ ip: 'SYSTEM', text: '🔕 Notifikasi dimatikan.' });
+                    this._showToast({ ip: 'SYSTEM', text: 'Notifikasi dimatikan.' });
                 }
                 this._updateNotifBtn();
             },
@@ -1242,7 +1242,7 @@ const onlineHtml = ids.map(key => {
                 if (Notification.permission === 'granted' && 'serviceWorker' in navigator) {
                     try {
                         const reg = await navigator.serviceWorker.ready;
-                        reg.showNotification('💬 ' + this._maskIp(m.ip || 'Anonim') + ' • Global Live Chat', {
+                        reg.showNotification( this._maskIp(m.ip || 'Anonim') + ' • Global Live Chat', {
                             body: WordFilter.clean(m.text),
                             tag: 'nufa-global-chat',
                             renotify: true,
@@ -1657,7 +1657,7 @@ const onlineHtml = ids.map(key => {
             },
             updateMediaPref(key, checked) {
                 if (MediaPrefs[key] !== checked) MediaPrefs.toggle(key);
-                this._showToast({ ip: 'SYSTEM', text: `⚙ ${key === 'soundDefault' ? 'Suara default' : key === 'autoplay' ? 'Autoplay' : 'Loop'} media ${checked ? 'diaktifkan' : 'dimatikan'} — berlaku utk pesan berikutnya.` });
+                this._showToast({ ip: 'SYSTEM', text: `${key === 'soundDefault' ? 'Suara default' : key === 'autoplay' ? 'Autoplay' : 'Loop'} media ${checked ? 'diaktifkan' : 'dimatikan'} — berlaku utk pesan berikutnya.` });
             },
 
             // ── A. Perlebar panel chat + animasi ke atas (default OFF) ──
@@ -1677,7 +1677,7 @@ const onlineHtml = ids.map(key => {
                 setTimeout(() => panel.classList.remove('expanding'), 500);
                 this._syncWideBtn();
                 try { localStorage.setItem('nufa_chat_wide', checked ? 'on' : 'off'); } catch(e) {}
-                this._showToast({ ip: 'SYSTEM', text: `⚙ Panel chat ${checked ? 'diperlebar' : 'dikembalikan normal'}.` });
+                this._showToast({ ip: 'SYSTEM', text: `Panel chat ${checked ? 'diperlebar' : 'dikembalikan normal'}.` });
             },
 
             // ── B. Toggle rain matrix number (default ON) ──
@@ -1688,7 +1688,7 @@ const onlineHtml = ids.map(key => {
                 // Lite Mode override: kalau lite aktif, rain tetap mati walau checkbox ini dinyalain.
                 if (typeof MatrixFX !== 'undefined') MatrixFX.setEnabled(this.liteMode ? false : checked);
                 try { localStorage.setItem('nufa_matrix_on', checked ? 'on' : 'off'); } catch(e) {}
-                this._showToast({ ip: 'SYSTEM', text: `⚙ Animasi rain matrix ${checked ? 'diaktifkan' : 'dimatikan'}.` });
+                this._showToast({ ip: 'SYSTEM', text: `Animasi rain matrix ${checked ? 'diaktifkan' : 'dimatikan'}.` });
             },
 
             // ── C. Lite Mode: sinergi dengan fix render incremental — matiin efek visual berat
@@ -1705,7 +1705,7 @@ const onlineHtml = ids.map(key => {
                 this.liteMode = checked;
                 this._applyLiteMode(checked);
                 try { localStorage.setItem('nufa_lite_mode', checked ? 'on' : 'off'); } catch(e) {}
-                this._showToast({ ip: 'SYSTEM', text: `⚙ Lite Mode ${checked ? 'diaktifkan — efek visual berat & audio background dimatikan' : 'dimatikan — audio background & multi-media autoplay aktif lagi'}.` });
+                this._showToast({ ip: 'SYSTEM', text: `Lite Mode ${checked ? 'diaktifkan — efek visual berat & audio background dimatikan' : 'dimatikan — audio background & multi-media autoplay aktif lagi'}.` });
                 // Kalau lite dinyalain SAAT tab lagi hidden (jarang tapi mungkin, misal toggle dari
                 // notifikasi/PiP), langsung terapkan efek pause-nya juga tanpa nunggu visibilitychange berikutnya.
                 if (checked && document.hidden) this._onHiddenAudio();
@@ -1840,7 +1840,7 @@ const onlineHtml = ids.map(key => {
                 // Ban format Drive yang tak didukung — pesan tidak ditampilkan & tidak dikirim.
                 const badExt = ChatFormat.validateEmbeds(rawText);
                 if (badExt) {
-                    this._showToast({ ip: 'SYSTEM', text: `⛔ Format .${badExt} tak didukung — pesan tidak dikirim.` });
+                    this._showToast({ ip: 'SYSTEM', text: `Format .${badExt} tak didukung — pesan tidak dikirim.` });
                     return;
                 }
 

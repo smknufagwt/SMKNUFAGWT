@@ -43,7 +43,7 @@
         return orig.call(this, pre).replace(/\u2063VN(\d+)\u2063/g, (m, i) => list[i] || '');
     });
     ['toPlain', 'toPlainText'].forEach((n) => wrap(n, function (orig, raw) {
-        return orig.call(this, String(raw).replace(RE, '🎤 Pesan suara'));
+        return orig.call(this, String(raw).replace(RE, 'Pesan suara'));
     }));
 
     // ── pemutaran (lazy fetch + satu pemutar aktif) ──

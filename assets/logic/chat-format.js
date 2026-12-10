@@ -304,7 +304,7 @@
             // Teks-saja untuk marquee/toast.
             toPlain(raw) {
                 let text = String(raw);
-                text = text.replace(/\[([^\[\]]*)\]\{([^{}]+)\}/g, (m, alt) => alt ? `📷 ${alt}` : '📷');
+                text = text.replace(/\[([^\[\]]*)\]\{([^{}]+)\}/g, (m, alt) => alt ? `[Gambar] ${alt}` : '[Gambar]');
                 text = text.replace(/\[([^\[\]]+)\]\(([^()]+)\)/g, (m, label) => label);
                 text = text.replace(/^>\s?/gm, '');
                 text = text.replace(/\*([^\*\n]+)\*/g, '$1');
@@ -342,7 +342,7 @@
     // Teks polos (tanpa markup & tanpa escape) untuk notifikasi browser
     ChatFormat.toPlainText = function (raw) {
         let t = String(raw);
-        t = t.replace(/\[([^\[\]]*)\]\{([^{}]+)\}/g, (m, alt) => (alt ? '📷 ' + alt : '📷'));
+        t = t.replace(/\[([^\[\]]*)\]\{([^{}]+)\}/g, (m, alt) => (alt ? '[Gambar] ' + alt : '[Gambar]'));
         t = t.replace(/\[([^\[\]]+)\]\(([^()]+)\)/g, (m, label) => label);
         t = t.replace(/^>\s?/gm, '');
         t = t.replace(/\*([^\*\n]+)\*/g, '$1').replace(/_([^_\n]+)_/g, '$1').replace(/~([^~\n]+)~/g, '$1');
