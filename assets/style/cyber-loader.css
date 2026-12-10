@@ -17,6 +17,12 @@
     text-align: center;
 }
 #chat-messages > .cyber-loader { margin: auto; width: 100%; }
+/* galeri: loader penuh lebar grid, dan versi kompak di tiap tile foto */
+.gallery-grid > .cyber-loader { grid-column: 1 / -1; padding: 60px 14px; }
+.cyber-loader.cl-tile { position: absolute; inset: 0; justify-content: center; gap: 8px; padding: 0; }
+.cyber-loader.cl-tile .cl-core { width: 30px; height: 30px; }
+.cyber-loader.cl-tile .cl-core i:nth-child(2) { inset: 5px; }
+.cyber-loader.cl-tile .cl-core i:nth-child(3) { inset: 11px; }
 .cyber-loader::before {
     content: "";
     position: absolute;

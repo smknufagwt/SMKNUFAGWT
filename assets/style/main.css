@@ -206,6 +206,12 @@
         .gallery-item:hover { border-color: var(--neon); transform: scale(1.02); z-index: 2; box-shadow: 0 0 20px var(--neon-dim); }
         .gallery-item img { width: 100%; height: 100%; object-fit: cover; opacity: 0.7; transition: 0.3s; filter: grayscale(80%); }
         .gallery-item:hover img { opacity: 1; filter: grayscale(0%); }
+        .gallery-item.is-loading img { opacity: 0; }
+        .gallery-state { grid-column: 1 / -1; text-align: center; padding: 40px 0; }
+        .gallery-state.is-error { color: #ff003c; }
+        .gallery-state-title { font-size: 0.8rem; letter-spacing: 1px; }
+        .gallery-state-detail { color: #666; font-size: 0.7rem; margin-top: 8px; }
+        .gallery-state-retry { margin-top: 16px; padding: 8px 20px; border: 1px solid #ff003c; background: transparent; color: #ff003c; font-family: var(--font-main); cursor: pointer; letter-spacing: 1px; }
         .caption {
             position: absolute; bottom: 0; width: 100%; background: rgba(0,0,0,0.9);
             color: #fff; font-size: 0.8rem; padding: 8px; text-align: center; border-top: 1px solid var(--neon-dim);

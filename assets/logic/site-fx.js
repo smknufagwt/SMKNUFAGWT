@@ -449,7 +449,10 @@
                 if (typeof GlobalChat !== 'undefined') GlobalChat.start();
                 else document.addEventListener('DOMContentLoaded', () => { if (typeof GlobalChat !== 'undefined') GlobalChat.start(); }, { once: true });
 
-                this.fetchGallery(); 
+                // Galeri lazy: data baru diambil saat tab dibuka (lihat nav). Kalau slide galeri
+                // sudah aktif waktu boot, ambil sekarang supaya tidak kosong.
+                const gallerySlide = document.getElementById('gallery');
+                if (gallerySlide && gallerySlide.classList.contains('active')) this.fetchGallery();
                 this.startLatency(); 
                 this.initLog(); 
 
@@ -473,6 +476,7 @@
 
    renderGallery: function(photos) {
     const container = document.getElementById('gallery-container');
+    if (this._galleryObserver) this._galleryObserver.disconnect();
     container.innerHTML = '';
 
     if (!photos || photos.length === 0) {
@@ -489,10 +493,12 @@
         div.onclick = () => { AudioFX.click(); GalleryViewer.open(item.file, item.caption); };
 
         const img = document.createElement('img');
-        img.src = item.file;
+        const loader = this._buildLoader('', '', true);
+        img.dataset.src = item.file; // src diisi saat tile mendekati viewport (lihat _lazyLoadGalleryImg)
         img.alt = item.caption;
-        img.loading = 'lazy';
         img.decoding = 'async';
+        // load juga terpanggil saat fallback onerror terpasang, jadi loader selalu hilang
+        img.onload = () => { div.classList.remove('is-loading'); loader.remove(); };
         img.onerror = function() {
             this.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='200'%3E%3Crect width='300' height='200' fill='%23000'/%3E%3Ctext x='50%25' y='50%25' fill='%2300ff00' font-family='monospace' font-size='14' text-anchor='middle' dy='.3em'%3EFOTO TIDAK ADA%3C/text%3E%3C/svg%3E";
             this.onerror = null;
@@ -502,25 +508,83 @@
         caption.className = 'caption';
         caption.textContent = item.caption; 
 
+        div.classList.add('is-loading');
+        div.appendChild(loader);
         div.appendChild(img);
         div.appendChild(caption);
         container.appendChild(div);
+        this._lazyLoadGalleryImg(img);
     });
 },
+
+            // Markup identik dengan loader Firestore di chat/dashmin (cyber-loader.css).
+            // compact = true: versi tile galeri (inti + bar saja, tanpa teks).
+            _buildLoader: function(text, sub, compact) {
+                const d = document.createElement('div');
+                d.className = 'cyber-loader' + (compact ? ' cl-tile' : '');
+                d.setAttribute('role', 'status');
+                d.setAttribute('aria-live', 'polite');
+                d.innerHTML = '<span class="cl-core" aria-hidden="true"><i></i><i></i><i></i></span>'
+                    + (compact ? '' : '<span class="cl-text">' + text + '<span class="cl-dots">...</span></span>')
+                    + '<span class="cl-bar" aria-hidden="true"></span>'
+                    + (compact ? '' : '<span class="cl-sub">' + sub + '</span>');
+                return d;
+            },
+
+            _galleryObserver: null,
+            // Isi src hanya saat tile mendekati viewport; tanpa IntersectionObserver langsung native lazy.
+            _lazyLoadGalleryImg: function(img) {
+                if (!('IntersectionObserver' in window)) {
+                    img.loading = 'lazy';
+                    img.src = img.dataset.src;
+                    return;
+                }
+                if (!this._galleryObserver) {
+                    this._galleryObserver = new IntersectionObserver((entries, obs) => {
+                        entries.forEach(e => {
+                            if (!e.isIntersecting) return;
+                            obs.unobserve(e.target);
+                            e.target.src = e.target.dataset.src;
+                        });
+                    }, { rootMargin: '200px 0px' });
+                }
+                this._galleryObserver.observe(img);
+            },
+
+            _galleryShowError: function(message) {
+                const container = document.getElementById('gallery-container');
+                const box = document.createElement('div');
+                box.className = 'gallery-state is-error';
+                box.setAttribute('role', 'alert');
+                const title = document.createElement('div');
+                title.className = 'gallery-state-title';
+                title.textContent = 'GAGAL MEMUAT GALERI';
+                const detail = document.createElement('div');
+                detail.className = 'gallery-state-detail';
+                detail.textContent = message;
+                const retry = document.createElement('button');
+                retry.type = 'button';
+                retry.className = 'gallery-state-retry';
+                retry.textContent = 'COBA LAGI';
+                retry.addEventListener('click', () => System.fetchGallery());
+                box.append(title, detail, retry);
+                container.replaceChildren(box);
+            },
+            _galleryLoading: false,
             fetchGallery: async function() {
                 const container = document.getElementById('gallery-container');
 
                 // Cek apakah URL sudah diisi
                 if (!GALLERY_API_URL || GALLERY_API_URL === "PASTE_WEB_APP_URL_KAMU_DI_SINI") {
-                    container.innerHTML = `<div style="color:#ff003c;grid-column:1/-1;text-align:center;padding:40px 0;font-size:0.8rem;letter-spacing:1px;">⚠ GALLERY_API_URL BELUM DIISI DI KODE HTML</div>`;
+                    this._galleryShowError('GALLERY_API_URL belum diisi di kode HTML');
                     return;
                 }
 
-                container.innerHTML = `
-                    <div style="color:var(--neon);grid-column:1/-1;text-align:center;padding:60px 0;font-size:0.85rem;letter-spacing:2px;">
-                        <div style="margin-bottom:12px;font-size:1.4rem;">📡</div>
-                        <div class="typing-cursor">MEMUAT DATABASE FOTO</div>
-                    </div>`;
+                // Tab dibuka cepat-cepat / habis upload: jangan kirim request kedua saat yang pertama jalan
+                if (this._galleryLoading) return;
+                this._galleryLoading = true;
+                if (this._galleryObserver) this._galleryObserver.disconnect();
+                container.replaceChildren(this._buildLoader('Memuat galeri', '// SINKRONISASI DRIVE'));
 
                 try {
                     const data = await gasFetchJSON(GALLERY_API_URL);
@@ -551,12 +615,9 @@
                         throw new Error(data.message || "Unknown error");
                     }
                 } catch (err) {
-                    container.innerHTML = `
-                        <div style="color:#ff003c;grid-column:1/-1;text-align:center;padding:40px 0;font-size:0.8rem;letter-spacing:1px;">
-                            ⚠ GAGAL MEMUAT GALERI<br>
-                            <span style="color:#666;font-size:0.7rem;margin-top:8px;display:block;">${String(err.message).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';')}</span>
-                            <button onclick="System.fetchGallery()" style="margin-top:16px;padding:8px 20px;border:1px solid #ff003c;background:transparent;color:#ff003c;font-family:var(--font-main);cursor:pointer;letter-spacing:1px;">↺ COBA LAGI</button>
-                        </div>`;
+                    this._galleryShowError(String(err.message));
+                } finally {
+                    this._galleryLoading = false;
                 }
             }, // Batas akhir fetchGallery
 
