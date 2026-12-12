@@ -22,8 +22,11 @@
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="JURNAL - SMK NURUL FALAH" />
 <meta name="twitter:image" content="https://nufabase.web.app/images/og-blog.jpg" />
+<meta name="twitter:description" content="Jurnal perkembangan situs SMK Nurul Falah: roadmap fitur, catatan update, dan cerita di balik pembuatannya." />
+<meta property="og:site_name" content="SMK NURUL FALAH" />
 
 <link rel="icon" type="image/x-icon" sizes="16x16 24x24 32x32 48x48 64x64" href="/favicon.ico?v=2">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -248,6 +251,16 @@
     @media (prefers-reduced-motion: reduce) {
         .card, .rail .seg, .rail .dot, .view, .empty-state { transition: none !important; animation: none !important; }
     }
+    .sticky-cta { display: none; }
+    @media (max-width: 640px) {
+        body { padding-bottom: 76px; }
+        .sticky-cta {
+            display: flex; position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 50;
+            justify-content: center; align-items: center; min-height: 48px; border-radius: 12px;
+            background: var(--accent); color: #fff; text-decoration: none; font-family: var(--font-main); letter-spacing: 1px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+        }
+    }
 </style>
 </head>
 <body>
@@ -308,12 +321,16 @@
 
 <footer>
     &copy; <span id="year"></span> SMK NURUL FALAH — GEDUNG WANI TIMUR, MARGATIGA, LAMPUNG TIMUR
+    <div><a href="/privacy">Kebijakan Privasi</a> · <a href="/terms">Syarat &amp; Ketentuan</a></div>
     <div class="property-credit">
         Intellectual Property of <a href="https://arlingkin.vercel.app" target="_blank" rel="noopener noreferrer">arlingkin</a>
     </div>
 </footer>
 
+<a class="sticky-cta" href="/chat">MASUK CHAT NUFABASE</a>
+
 <script src="/assets/logic/blog.js" defer></script>
+<script src="/assets/logic/cookie-notice.js" defer></script>
 <script src="/assets/logic/page-transition.js" defer></script>
 </body>
 </html>

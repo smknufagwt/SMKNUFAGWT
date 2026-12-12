@@ -171,7 +171,7 @@
                         setTimeout(() => {
                             this.resetForm();
                             this.close();
-                            System.fetchGallery(); // refresh galeri dari Drive
+                            location.assign('/terima-kasih?dari=upload');
                         }, 1200);
                     } else {
                         throw new Error(result.message || 'Server menolak permintaan');
@@ -256,6 +256,7 @@
                 clearTimeout(this._t); // geser cepat: batalkan pergantian foto yang belum sempat tampil
                 this._t = setTimeout(() => {
                     this.img.src = item.file;
+                    this.img.alt = item.caption || 'Foto galeri';
                     this.img.style.opacity = '1';
                 }, 100);
                 // Pra-muat foto berikutnya agar geser terasa instan (dilewati saat mode hemat data)

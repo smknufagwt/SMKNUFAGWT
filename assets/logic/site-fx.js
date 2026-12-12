@@ -40,6 +40,7 @@
                     <p>SMK Nurul Falah Berlokasi di jalan raya kauman, Desa Gedung wani timur, Margatiga, Lampung Timur, Provinsi LAMPUNG.</p>
                     <p>NOMOR NPSN: <strong>10814959</strong></p>
                     <p>TERAKREDITASI: <strong>BAN-SM Nomor 1857/BAN-SM/SK/2022</strong></p>
+                    <p>EMAIL: <strong><a href="mailto:smknurulfalahmargatiga@gmail.com">smknurulfalahmargatiga@gmail.com</a></strong></p>
                 </div>
 <p>Di bawah naungan Yayasan Pendidikan Islam Nurul Falah, berkomitmen mencetak generasi muda yang kompeten,terampil dan bertanggung jawab serta memiliki akhlak mulia sesuai nilai pancasila.</p>
                 <div class="marquee-container">
