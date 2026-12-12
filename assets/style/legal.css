@@ -22,3 +22,9 @@ a { color: var(--blue); overflow-wrap: anywhere; }
 .thanks .legal-links { justify-content: center; }
 @media (max-width: 480px) { h1 { font-size: 1.3rem; } .legal { padding: 16px 12px 120px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+.about-lead { font-size: 1.05rem; margin: 0 0 18px; }
+.about-grid { display: grid; gap: 12px; grid-template-columns: 1fr; }
+.about-card { border: 1px solid var(--neon-dim); border-radius: 10px; padding: 14px 16px; background: rgba(0, 255, 0, 0.03); }
+.about-card h2 { margin: 0 0 6px; padding: 0; border: 0; font-size: 1rem; color: var(--neon); }
+.about-card p { margin: 0; font-size: 0.92rem; }
+@media (min-width: 640px) { .about-grid { grid-template-columns: 1fr 1fr; } }
