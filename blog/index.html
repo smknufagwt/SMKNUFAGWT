@@ -162,6 +162,15 @@
     .about-card p:last-child { margin-bottom: 0; }
     .about-card a { color: var(--accent); text-decoration: underline; }
 
+    .about-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+    .about-chips span { font-size: 0.7rem; letter-spacing: 1px; padding: 3px 10px; color: var(--accent); border: 1px solid var(--border); border-radius: 999px; }
+    .about-list { list-style: none; margin: 0; padding: 0; }
+    .about-list li { display: grid; grid-template-columns: 8.5em 1fr; gap: 4px 12px; padding: 9px 0; border-top: 1px solid var(--border); font-size: 0.9rem; line-height: 1.55; color: var(--text); }
+    .about-list li:first-child { border-top: none; }
+    .about-list li > span:first-child { color: var(--muted); }
+    .about-list a { overflow-wrap: anywhere; }
+    @media (max-width: 480px) { .about-list li { grid-template-columns: 1fr; } }
+
     .grad-text {
         background: linear-gradient(90deg, var(--accent) 0%, #ffffff 50%, var(--accent) 100%);
         -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -251,17 +260,19 @@
     @media (prefers-reduced-motion: reduce) {
         .card, .rail .seg, .rail .dot, .view, .empty-state { transition: none !important; animation: none !important; }
     }
+    footer a { color: var(--accent); }
     .sticky-cta { display: none; }
     @media (max-width: 640px) {
         body { padding-bottom: 76px; }
         .sticky-cta {
             display: flex; position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 50;
             justify-content: center; align-items: center; min-height: 48px; border-radius: 12px;
-            background: var(--accent); color: #fff; text-decoration: none; font-family: var(--font-main); letter-spacing: 1px;
+            background: var(--accent); color: var(--bg); text-decoration: none; font-family: var(--font-main); letter-spacing: 1px;
             box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
         }
     }
 </style>
+<script src="/assets/logic/theme-sync.js"></script>
 </head>
 <body>
 
@@ -287,19 +298,20 @@
 
     <section id="view-update" class="view">
         <div class="update-card about-card">
-            <h2>CONTACT PERSON</h2>
-                        <p><span class="grad-text">(kepala sekolah) Hubungi </span> <a href="mailto:smknurulfalahmargatiga@gmail.com">smknurulfalahmargatiga@gmail.com</a>.</p>
-                        <p><span class="grad-text">Ada pertanyaan lebih lanjut? Hubungi tim pengembang</span> <a href="mailto:smknufagwt@gmail.com">smknufagwt@gmail.com</a>.</p>
-            <p><span class="grad-text">Kunjungi source kode</span> = <a href="https://github.com/smknufagwt/SMKNUFAGWT" rel="noopener noreferrer">GitHub</a></p>
-            <p><span class="grad-text">Credit Developer: Arlingga Ainul Yakin</span> — <a href="https://arlingkin.vercel.app" target="_blank" rel="noopener noreferrer">arlingkin</a></p>
+            <h2>Tentang Situs Ini</h2>
+            <div class="about-chips"><span>TIDAK RESMI</span><span>OPEN SOURCE</span><span>BSD 2-CLAUSE</span></div>
+            <p>Situs tidak resmi buatan <span class="grad-text">murid SMK Nurul Falah Margatiga</span>, dibuat dengan bantuan AI. Semua konten dipilah dan dipilih, hanya yang berkualitas yang dipakai. Guru mengizinkannya sebagai ruang kreativitas dengan fungsi nyata.</p>
+            <p>Dikerjakan dari HP Android Xiaomi Redmi A8 Pro (RAM 3GB) tanpa PC, dengan kode <span class="grad-text">vanilla</span> tanpa framework berat, dan sanggup dikunjungi ribuan orang tanpa down. <a href="/tentang">Selengkapnya</a></p>
         </div>
 
         <div class="update-card about-card">
-            <h2>Tentang Situs Ini</h2>
-            <p>Situs ini dibuat sendirian oleh <span class="grad-text">developer muda asal Indonesia</span>, tepatnya dari Desa Gedung Wani Timur, Kecamatan Margatiga, Kabupaten Lampung Timur, Lampung.</p>
-            <p>Semuanya dikerjakan dari HP Android Xiaomi Redmi A8 Pro (RAM 3GB, memori 32GB), tanpa PC atau laptop sama sekali. Kodenya <span class="grad-text">vanilla murni</span>, alias tanpa framework berat kayak Bootstrap. Tiap barisnya ditulis rapi dan berurutan supaya situs jalan ngebut dan data pengunjung tetap aman.</p>
-            <p>Hasil kerja berbulan-bulan ini nggak sia-sia: situsnya sanggup dikunjungi ribuan orang tanpa down, berkat optimasi server yang rutin dilakukan.</p>
-            <p>Situs ini dibuat sebagai portofolio untuk keluarga besar SMK Nurul Falah. Dikerjakan sepenuh hati, dengan jujur, kreatif, dan terus belajar soal coding.</p>
+            <h2>Kontak &amp; Kontribusi</h2>
+            <ul class="about-list">
+                <li><span>Kepala sekolah</span><a href="mailto:smknurulfalahmargatiga@gmail.com">smknurulfalahmargatiga@gmail.com</a></li>
+                <li><span>Tim pengembang</span><a href="mailto:smknufagwt@gmail.com">smknufagwt@gmail.com</a></li>
+                <li><span>Developer</span><span>Arlingga Ainul Yakin &middot; <a href="https://arlingkin.vercel.app/contact" target="_blank" rel="noopener noreferrer">arlingkin</a></span></li>
+                <li><span>Kode sumber</span><span><a href="https://github.com/smknufagwt/SMKNUFAGWT" target="_blank" rel="noopener noreferrer">GitHub</a> &middot; BSD 2-Clause, semua orang boleh berkontribusi lewat issue atau pull request</span></li>
+            </ul>
         </div>
 
         <div class="update-card">

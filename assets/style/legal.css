@@ -1,30 +1,49 @@
-:root { --neon: #0f0; --neon-dim: #1fb835; --blue: #00f0ff; --bg: #050505; --font-main: 'Share Tech Mono', ui-monospace, Menlo, Consolas, monospace; color-scheme: dark; }
+:root { --neon: #0f0; --neon-dim: #1fb835; --neon-rgb: 0, 255, 0; --bg: #050505; --font-main: 'Share Tech Mono', ui-monospace, Menlo, Consolas, monospace; color-scheme: dark; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--bg); color: #d6ffd6; font-family: var(--font-main); font-size: 1rem; line-height: 1.65; }
-.legal { max-width: 760px; margin: 0 auto; padding: 24px 16px 120px; }
-.legal-back, .legal-links a {
-    display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px; color: var(--neon); text-decoration: none;
-    border: 1px solid var(--neon-dim); border-radius: 8px; transition: background 0.2s ease, color 0.2s ease;
+body {
+    margin: 0; color: #e8e8e8; font-family: var(--font-main); font-size: 1rem; line-height: 1.65;
+    background: var(--bg) radial-gradient(900px 420px at 50% -140px, rgba(var(--neon-rgb), 0.14), transparent 70%) no-repeat;
 }
-.legal-back { margin-bottom: 20px; }
-.legal-back:hover, .legal-links a:hover, .legal-back:focus-visible, .legal-links a:focus-visible { background: var(--neon); color: #000; outline: none; }
-h1 { color: var(--neon); letter-spacing: 2px; font-size: 1.6rem; margin: 0 0 6px; text-shadow: 0 0 8px rgba(0, 255, 0, 0.4); }
-h2 { color: var(--blue); font-size: 1.15rem; margin: 28px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--neon-dim); }
+::selection { background: var(--neon); color: #000; }
+.legal { max-width: 760px; margin: 0 auto; padding: 24px 16px 120px; }
+a { color: var(--neon); overflow-wrap: anywhere; }
+.legal-back, .legal-links a, .about-actions a {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; color: var(--neon); text-decoration: none;
+    border: 1px solid var(--neon-dim); border-radius: 999px; transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.legal-back { margin-bottom: 22px; }
+.legal-back:hover, .legal-links a:hover, .about-actions a:hover,
+.legal-back:focus-visible, .legal-links a:focus-visible, .about-actions a:focus-visible { background: var(--neon); color: #000; border-color: var(--neon); outline: none; }
+h1 { color: var(--neon); letter-spacing: 2px; font-size: 1.7rem; line-height: 1.2; margin: 0 0 12px; text-shadow: 0 0 14px rgba(var(--neon-rgb), 0.45); }
+h1::after { content: ''; display: block; width: 56px; height: 3px; margin-top: 12px; border-radius: 2px; background: var(--neon); box-shadow: 0 0 10px rgba(var(--neon-rgb), 0.7); }
+h2 { color: var(--neon); font-size: 1.1rem; letter-spacing: 1px; margin: 30px 0 10px; padding: 0 0 6px 10px; border-left: 3px solid var(--neon); border-bottom: 1px solid rgba(var(--neon-rgb), 0.3); }
 h4 { color: var(--neon); font-size: 1rem; margin: 18px 0 6px; }
-.legal-meta { opacity: 0.7; font-size: 0.8rem; margin: 0 0 18px; }
 ul { padding-left: 20px; }
 li { margin: 6px 0; }
-a { color: var(--blue); overflow-wrap: anywhere; }
+.legal-meta { opacity: 0.7; font-size: 0.8rem; margin: 0 0 18px; }
 .chat-info-note { border-left: 3px solid var(--neon-dim); padding-left: 10px; }
 .legal-links { margin-top: 32px; display: flex; gap: 10px; flex-wrap: wrap; }
-.thanks { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-.thanks .legal-links { justify-content: center; }
-@media (max-width: 480px) { h1 { font-size: 1.3rem; } .legal { padding: 16px 12px 120px; } }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
-.about-lead { font-size: 1.05rem; margin: 0 0 18px; }
-.about-grid { display: grid; gap: 12px; grid-template-columns: 1fr; }
-.about-card { border: 1px solid var(--neon-dim); border-radius: 10px; padding: 14px 16px; background: rgba(0, 255, 0, 0.03); }
-.about-card h2 { margin: 0 0 6px; padding: 0; border: 0; font-size: 1rem; color: var(--neon); }
+.legal-foot { margin: 24px 0 0; font-size: 0.75rem; opacity: 0.6; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; padding: 0; }
+.chip { font-size: 0.72rem; letter-spacing: 1px; text-transform: uppercase; padding: 3px 12px; color: var(--neon); border: 1px solid rgba(var(--neon-rgb), 0.5); border-radius: 999px; background: rgba(var(--neon-rgb), 0.08); }
+.about-lead { font-size: 1.05rem; margin: 0 0 22px; }
+.about-grid { display: grid; gap: 14px; grid-template-columns: 1fr; counter-reset: card; }
+.about-card {
+    position: relative; padding: 16px 18px 18px; border: 1px solid rgba(var(--neon-rgb), 0.28); border-top: 3px solid var(--neon-dim);
+    border-radius: 12px; background: rgba(var(--neon-rgb), 0.05); transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+.about-card:hover { border-color: var(--neon); transform: translateY(-2px); box-shadow: 0 6px 22px rgba(var(--neon-rgb), 0.15); }
+.about-card h2 { margin: 0 0 8px; padding: 0; border: 0; font-size: 1rem; text-transform: uppercase; }
+.about-card h2::before { counter-increment: card; content: '0' counter(card); margin-right: 8px; opacity: 0.55; font-weight: 400; }
 .about-card p { margin: 0; font-size: 0.92rem; }
-@media (min-width: 640px) { .about-grid { grid-template-columns: 1fr 1fr; } }
+.about-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.about-actions a { min-height: 38px; padding: 4px 14px; font-size: 0.82rem; }
+
+.thanks { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.thanks h1::after { margin-left: auto; margin-right: auto; }
+.thanks .legal-links { justify-content: center; }
+@media (min-width: 640px) { .about-grid { grid-template-columns: 1fr 1fr; } h1 { font-size: 2rem; } }
+@media (max-width: 480px) { h1 { font-size: 1.35rem; } .legal { padding: 16px 12px 120px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } .about-card:hover { transform: none; } }
