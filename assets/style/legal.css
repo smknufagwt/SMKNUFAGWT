@@ -47,3 +47,6 @@ li { margin: 6px 0; }
 @media (min-width: 640px) { .about-grid { grid-template-columns: 1fr 1fr; } h1 { font-size: 2rem; } }
 @media (max-width: 480px) { h1 { font-size: 1.35rem; } .legal { padding: 16px 12px 120px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } .about-card:hover { transform: none; } }
+
+.about-actions a { display: inline-flex; align-items: center; gap: 6px; }
+.about-actions .ic { width: 14px; height: 14px; flex: none; }
