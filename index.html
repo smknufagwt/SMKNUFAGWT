@@ -1602,20 +1602,6 @@ const onlineHtml = ids.map(key => {
                 this.autoGrow(el);
             },
 
-            // Sisip prefix di awal baris tempat kursor berada (untuk kutipan baris ">")
-            _prefixLine(prefix) {
-                const el = document.getElementById('chat-input');
-                if (!el) return;
-                el.focus();
-                const start = el.selectionStart;
-                const val = el.value;
-                const lineStart = val.lastIndexOf('\n', start - 1) + 1;
-                el.value = val.slice(0, lineStart) + prefix + val.slice(lineStart);
-                const pos = start + prefix.length;
-                el.setSelectionRange(pos, pos);
-                this.autoGrow(el);
-            },
-
             // Dipanggil dari tombol helper format di atas kolom kirim
             insertFormat(type) {
                 if (typeof AudioFX !== 'undefined') AudioFX.click();

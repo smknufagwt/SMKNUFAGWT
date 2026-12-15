@@ -106,13 +106,14 @@ SMKNUFAGWT/
 ├── chat.html           /chat: room per kelas (Google login, admin approval)
 ├── dashmin.html        /dashmin: admin dashboard
 ├── 404.html            Custom error page
+├── privacy.html, terms.html, tentang.html, terima-kasih.html   Legal, about and thank-you pages
 ├── blog/index.html     Development journal and roadmap
 ├── api/notify.js       OneSignal push endpoint (Vercel serverless)
 ├── assets/
 │   ├── audio/          BGM and scene audio
 │   ├── logic/          JS modules (see below)
-│   └── style/          main, variable, dashmin, voice-note CSS
-├── images/             Gallery and static images
+│   └── style/          main, variable, dashmin, voice-note, legal, cyber-loader CSS
+├── images/             Open Graph preview images
 ├── sw.js               Service worker (cache, push, offline sync)
 ├── manifest.json       PWA manifest
 ├── .github/workflows/  CI: deploy, manual deploy (nufabase), notify-cron
@@ -132,7 +133,8 @@ SMKNUFAGWT/
 - `chat-format`, `chat-prefs`, `chat-feature`: message format and embeds, display preferences, feature-request form (GitHub Issue / email)
 - `dashmin-app`: approve or reject class access, manage admins
 - `voice-note`, `gallery`, `blog`
-- `headline`, `scramble-engine`, `chat-beta-scrambler`, `online-blink`, `footer-fx`, `page-transition`, `site-fx`: visual effects and visitor counter
+- `headline`, `scramble-engine`, `chat-beta-scrambler`, `online-blink`, `footer-fx`, `page-transition`, `site-fx`, `earth-func`, `fit-text`: visual effects and visitor counter
+- `theme-sync`, `cookie-notice`: shared theme colors and cookie notice for static pages
 - `notify-throttle`, `sw-register`: push and service worker
 
 ---

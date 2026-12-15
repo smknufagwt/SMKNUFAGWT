@@ -442,12 +442,6 @@
 
 .chat-thread-form > button:hover { border-color: var(--chat-gold); }
 
-.chat-thread-form.is-disabled textarea,
-.chat-thread-form.is-disabled button {
-    opacity: 0.4;
-    pointer-events: none;
-}
-
 /* ── tombol nav "CHAT" di main site, arah ke /chat ─────────────── */
 .nav-chat-wrap {
     display: inline-flex;
@@ -879,7 +873,6 @@ html.chat-lock, html.chat-lock body { overflow: hidden; overscroll-behavior: non
 #chat-view .chat-text .chat-yt-facade.chat-yt-short { width: var(--emb-short); max-width: var(--emb-short); }
 #chat-view .chat-text iframe.chat-spotify-track,
 #chat-view .chat-text iframe.chat-spotify-list,
-#chat-view .chat-text iframe.chat-drive-doc,
 #chat-view .chat-text iframe.chat-drive-generic,
 #chat-view .chat-text iframe.chat-maps,
 #chat-view .chat-text .drive-facade,
@@ -942,8 +935,6 @@ html.chat-lock, html.chat-lock body { overflow: hidden; overscroll-behavior: non
     position: absolute; top: 10px; right: 12px; background: none; border: none; cursor: pointer;
     color: var(--chat-gold-dim); font-size: 1rem;
 }
-.chat-feature-flow { margin: 0 0 12px; padding-left: 18px; }
-.chat-feature-flow a { color: var(--chat-gold-bright); }
 .chat-feature-form label { display: block; margin-bottom: 10px; color: var(--chat-gold-bright); }
 .chat-feature-form input, .chat-feature-form select, .chat-feature-form textarea {
     display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 8px 10px;
@@ -952,7 +943,6 @@ html.chat-lock, html.chat-lock body { overflow: hidden; overscroll-behavior: non
 }
 .chat-feature-form textarea { resize: vertical; }
 .chat-feature-form input:focus, .chat-feature-form select:focus, .chat-feature-form textarea:focus { outline: none; border-color: var(--chat-gold); }
-.chat-feature-warn { margin: 6px 0; padding: 6px 10px; border-left: 2px solid var(--chat-danger); background: rgba(var(--chat-gold-rgb), 0.06); }
 .chat-feature-msg { margin: 6px 0; color: var(--chat-ok); }
 .chat-feature-msg.is-error { color: var(--chat-danger); }
 .chat-feature-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -1121,7 +1111,7 @@ html[data-chat-theme="light"] .chat-nav-title { text-shadow: none; }
 .chat-info-lead, .chat-info-body, .chat-settings-panel, .chat-feature-card, .chat-format-help { color: var(--chat-text); }
 .chat-info-lead ul { color: var(--chat-text); }
 .chat-info-lead strong, .chat-info-body h4, .chat-settings-label, .chat-feature-card h3, .chat-feature-form label { color: var(--chat-gold-bright); }
-.chat-info-body a, .chat-feature-flow a, .chat-info summary { color: var(--chat-gold-bright); }
+.chat-info-body a, .chat-info summary { color: var(--chat-gold-bright); }
 .chat-footer-note { color: var(--chat-gold-dim); }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1144,13 +1134,7 @@ html[data-chat-theme="light"] .chat-nav-title { text-shadow: none; }
 /* ═══ Modal usul fitur — pelengkap tata letak ═══ */
 .chat-feature-card { width: min(520px, 100%); padding-right: 16px; }
 .chat-feature-lead { margin: 0 0 8px; color: var(--chat-text); }
-.chat-feature-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
-@media (max-width: 440px) { .chat-feature-row { grid-template-columns: 1fr; } }
 .chat-feature-count { display: block; margin-top: 2px; text-align: right; font-size: 0.62rem; color: var(--chat-gold-dim); }
-.chat-feature-tips { margin: 4px 0 8px; padding: 6px 10px; border: 1px solid var(--chat-nav-border); border-radius: 8px; color: var(--chat-text); }
-.chat-feature-tips summary { cursor: pointer; color: var(--chat-gold-bright); }
-.chat-feature-tips ul { margin: 6px 0; padding-left: 18px; }
-.chat-feature-tips code { padding: 0 4px; border-radius: 4px; background: rgba(var(--chat-gold-rgb), 0.12); font-size: 0.72rem; }
 .chat-feature-actions button.is-secondary { background: none; }
 
 /* ═══ Desktop/PC (≥900px): split view — sidebar room kiri, thread kanan ═══ */
@@ -1192,12 +1176,6 @@ html[data-chat-theme="light"] .chat-nav-title { text-shadow: none; }
 /* ═══ Modal ajukan fitur: seksi, chevron lipat, kartu kirim, lampiran ═══ */
 .chat-feature-req { color: var(--chat-danger); }
 .chat-feature-hint { display: block; margin: 2px 0 0; font-size: 0.68rem; font-weight: 400; color: var(--chat-gold-dim); line-height: 1.45; }
-.chat-feature-sec { margin-bottom: 12px; }
-.chat-feature-sec-title { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 0.82rem; color: var(--chat-gold-bright); }
-.chat-feature-step {
-    display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%;
-    background: var(--chat-gold); color: var(--chat-bg); font-size: 0.7rem; font-weight: 700;
-}
 .chat-feature-fold { margin: 0 0 10px; border: 1px solid var(--chat-nav-border); border-radius: 8px; background: rgba(var(--chat-gold-rgb), 0.04); }
 .chat-feature-fold > summary {
     display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; cursor: pointer;
@@ -1209,8 +1187,7 @@ html[data-chat-theme="light"] .chat-nav-title { text-shadow: none; }
 .chat-feature-chev { flex-shrink: 0; font-size: 0.7rem; transition: transform 0.2s ease; }
 .chat-feature-fold[open] > summary .chat-feature-chev { transform: rotate(180deg); }
 .chat-feature-fold[open] > summary { border-bottom: 1px solid var(--chat-nav-border); border-radius: 8px 8px 0 0; }
-.chat-feature-fold-body, .chat-feature-how .chat-feature-flow { padding: 10px 12px 2px; margin: 0; }
-.chat-feature-how .chat-feature-flow { padding-left: 30px; padding-bottom: 10px; }
+.chat-feature-fold-body { padding: 10px 12px 2px; margin: 0; }
 .chat-feature-form .chat-feature-fold-body label:last-child { margin-bottom: 8px; }
 .chat-feature-files-title { display: block; color: var(--chat-gold-bright); }
 .chat-feature-filebtn {

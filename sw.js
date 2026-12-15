@@ -18,7 +18,7 @@ importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js');
 // [1] CONFIG — Ubah sesuai kebutuhan
 // ============================================================
 const CONFIG = {
-  CACHE_NAME: 'nufa-cache-v32',
+  CACHE_NAME: 'nufa-cache-v33',
   THUMB_CACHE_NAME: 'nufa-yt-thumb-v1',
   RUNTIME_CACHE_MAX: 80,
   TRIM_EVERY: 10,          // trim cache tiap N penulisan, bukan tiap request
@@ -42,11 +42,6 @@ const CONFIG = {
   ],
   // Tag untuk background sync antrian pesan chat
   SYNC_TAG_CHAT: 'nufa-sync-chat',
-  // Ikon untuk push notification
-  ICON: '/appcover.jpg',
-  BADGE: '/favicon.ico',
-  // Nama Firestore endpoint (tidak dipakai langsung SW, hanya referensi)
-  TAG: 'nufa-global-chat',
 };
 
 

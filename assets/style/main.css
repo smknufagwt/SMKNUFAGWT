@@ -8,23 +8,10 @@
             --font-main: 'Share Tech Mono', monospace;
 
                --premium-white: #ffffff;
-              --cyan-ringan: #b3ffff;
-            --premium-silver: #c7ccd1;
-            --premium-silver-dim: #8b9197;
             --premium-platinum: #e4e7eb;
             --premium-gold: #d9c089;
-            --premium-glass: rgba(20, 22, 26, 0.78);
-            --premium-shadow: rgba(199, 204, 209, 0.25);
-            --premium-gradient: linear-gradient(135deg, var(--premium-white) 0%, var(--premium-silver) 50%, var(--premium-platinum) 100%);
         }
 
-        .typing-cursor::after {
-            content: '‎ '; 
-            display: inline-block;
-            margin-left: 2px;
-            color: var(--neon);
-            animation: blink-cursor 0.4s step-end infinite;
-        }
         @keyframes blink-cursor { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; cursor: crosshair; }
@@ -373,7 +360,6 @@
         }
         .chat-text iframe.chat-spotify-track { aspect-ratio: auto; height: 152px; max-width: 300px; transition: max-width 0.3s ease; }
         .chat-text iframe.chat-spotify-list { aspect-ratio: auto; height: 352px; max-width: 300px; transition: max-width 0.3s ease; }
-        .chat-text iframe.chat-drive-doc { aspect-ratio: 4 / 3; max-width: 300px; transition: max-width 0.3s ease; }
         /* Drive generik (ekstensi tak diketahui / video) — tanpa aspect-ratio dipaksa spt YT 16:9,
            supaya konten portrait (umum dari HP) tidak dipaksa ke kotak landscape & muncul ruang kosong besar. */
         .chat-text iframe.chat-drive-generic { aspect-ratio: auto; height: min(60vh, 380px); max-width: 300px; transition: max-width 0.3s ease, height 0.3s ease; }
@@ -414,7 +400,6 @@
         #chat-panel.wide .chat-text .chat-yt-facade.chat-yt-short { max-width: 340px; }
         #chat-panel.wide .chat-text iframe.chat-spotify-track { max-width: 420px; }
         #chat-panel.wide .chat-text iframe.chat-spotify-list { max-width: 420px; }
-        #chat-panel.wide .chat-text iframe.chat-drive-doc { max-width: 440px; }
         #chat-panel.wide .chat-text iframe.chat-drive-generic { max-width: 460px; height: min(65vh, 520px); }
         #chat-panel.wide .chat-text iframe.chat-maps { max-width: 460px; height: 300px; }
         #chat-panel.wide .chat-text .drive-facade { max-width: 460px; height: min(65vh, 520px); }
@@ -1162,11 +1147,9 @@ html.net-offline .online-word { animation: none; transform: none; text-shadow: n
 
 /* ── Design tokens (skala; dipakai bertahap) ── */
 :root {
-    --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
-    --fs-xs: 0.68rem; --fs-sm: 0.78rem; --fs-md: 0.9rem; --fs-lg: 1.1rem; --fs-xl: 1.5rem;
     --r-sm: 4px; --r-md: 8px; --r-pill: 999px;
-    --glow-1: 0 0 6px var(--neon); --glow-2: 0 0 18px var(--neon);
-    --dur: 150ms; --ease: cubic-bezier(.22, 1, .36, 1);
+    --glow-2: 0 0 18px var(--neon);
+    --ease: cubic-bezier(.22, 1, .36, 1);
     --ring: 2px solid var(--neon); --tap: 44px;
 }
 
@@ -1186,8 +1169,8 @@ html.net-offline .online-word { animation: none; transform: none; text-shadow: n
 
 /* ── Reduced motion: animasi loop yang belum tercakup blok di atas ── */
 @media (prefers-reduced-motion: reduce) {
-    .scan-beam, .lock-icon, .earth-map, #hologram-upload-btn,
-    #hologram-upload-btn i, .upload-panel, .dot-online, .typing-cursor::after,
+    .lock-icon, .earth-map, #hologram-upload-btn,
+    #hologram-upload-btn i, .upload-panel, .dot-online,
     #chat-headline-text, #chat-marquee-track, .marquee-content { animation: none !important; }
     .slide { animation-duration: 0.01ms; }
 }
